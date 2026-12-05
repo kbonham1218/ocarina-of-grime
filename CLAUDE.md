@@ -92,7 +92,14 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
   - Yard: mowing and leaves.
 - **Living Room and Den: done.** `livingScene(room, layout)` builds both. Matching light warm grey couches (#bcb3a8). Tidy = cups, remote, blanket, toys onto a basket. Covers = stains fade while the cushions lift and settle. Dust = Fairy Duster (Living: TV stand and TV; Den: bookshelf). Vacuum = the Roomba. The Den shows the Master Vac on its charging pedestal and the Roomba dock.
 - Note: scene code that uses shared art (`ART`, `BRICK`, `CUP`...) has to come after those are defined, or the page fails to load. Keep new scenes just above the Fairy guide section.
-- Still to convert: Game Room, Office, the two halls, and the yard.
+- **Living Room** has a pothos on a plant stand (owner's request). **Den** walls are a darker blue (#2f4a6b).
+- **Game Room, Office, halls: done** with `tvScene(room, layout)` (Tidy + Vacuum, the Roomba).
+  - Game Room (his office): slate wall, carpet, long desk with a big screen and three monitors, red desk chair. Kids' toys go into a green toy bin.
+  - Office (hers): dark brown wall (#5a4030), desk under a window, craft corner with yarn shelves and a craft table. Craft clutter goes into a clear supply bin.
+  - Halls: closet and room doors, a picture. Boxes, bins and laundry baskets go into the hall closet.
+- **Yard: done.** House front, porch, lawn, tree. Leaves (leaf blower, October to January) blow off the porch. Mow (March to October) drives in rows and the tall grass disappears behind the mower. Out of season, a spot shows "Grass is sleeping" or "No leaves this season" and can't be held.
+- **Every room is now a close-up.** The old list sheet (`drawSheet`) is still in the code as a fallback for any room without a scene. Leave it.
+- Shared art is defined before the scenes that use it. If you add a constant with a common name, check it isn't already declared (there was a `BASKET` clash; the hall one is `LBASKET`).
 - The owner's floors are tile, not real wood, so the Tri-Force is fine for mopping.
 - The original strategy guide (bathroom deep clean, item names like Deku Wipes, Bowl Potion, Kokiri Rags, the Tri-Force, the owl's rules) is the source for the cleaning guide. Its real product names are in `GUIDE`.
 

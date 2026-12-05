@@ -41,25 +41,36 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 | Vacuum (Roomba counts), dust, rugs by hand | 7 days |
 | Bedding | 30 days |
 | Couch cushion covers | 90 days |
-| Kitchen counters, sweep | **2 days in code** (owner described 3, see open questions) |
+| Kitchen counters, sweep | 3 days |
 | Dishwasher | 1 day |
 | Bathroom weekly wipe (toilet, sink, floor) | 7 days |
 | Bathroom deep clean | 182 days |
 | Mow | 14 days, March to October |
 | Leaves | 14 days, October to January |
 
-### Open questions to confirm with the owner
+- After any task, a "you got an item" screen shows the hero holding a rupee overhead with sparkles. Green rupee for +5, red rupee for +25 when the room becomes sparkling. Tap to close, or it closes itself after 3.5 seconds.
 
-- Kitchen counters and sweeping are every 2 days in the code, but the owner described every 3 days. Which is right?
-- The owner described mini games that zoom into a room. In this file only the dishwasher game exists and rooms open a bottom sheet, not a zoom. Confirm whether there's a newer version somewhere or whether that's part of the plan.
+### Known quirk (not fixed yet)
 
-## Where it's going
+- Undo always takes back 5 rupees, even when that task had earned the +20 room bonus.
+
+## Decisions so far
+
+- Counters and sweeping are every 3 days (changed from 2).
+- **Interact with the room, not a list.** Today, tapping a room opens a pop-up list that covers the room. Instead, tapping a room should zoom into it, and he cleans by interacting with the actual objects in the room. Main gesture: **tap and hold for about 2 seconds** while a scrub animation plays, then the task is done. A small "confirm cleaned ___" step is fine where it makes sense. Keep the existing dishwasher game.
+- The animations he'll repeat most are the vacuum and the wipe, so those come first. Mowing is a low priority.
+- **Don't make it too much of a game.** The point is to clean a real house. Gear doesn't level up with use and doesn't do anything.
+- **Inventory is just for looks.** A simple screen of little cleaning-tool icons. Locked items are grayed out.
+- **One-time tutorial.** The first time he plays, the game walks him through one room: "tap and hold to clean," his first rupee, then "only 2 jobs left," and when that room is done, "You earned the Master Vac!" (looks like a generic stick vacuum, no brand). That unlocks it in the inventory. It happens once, as a gift for finishing the tutorial, and never repeats.
+- Build priority: the item moment (done), then laundry, then inventory plus tutorial, then the room interaction and animations. The fairy guide is next after those. The Roomba helper and mowing are later.
+
+## Original wish list
 
 The goal is to make it more playable and rewarding, a bit like the Finch self-care app, but in the Zelda style.
 
 1. **Every task is a short animation.** When he does a task he sees it happen: the hero vacuums across the floor, wipes the counter, mows a strip. A few seconds, one or two taps or a swipe. Fun, never a chore on top of a chore.
 2. **"You got an item" moment.** When a task is done, the hero holds the rupee up over his head with a sparkle, like getting an item in the old games.
-3. **Gear that levels up.** Tools upgrade with use. Example: after 5 vacuums the starter vacuum becomes the Master Vac, which looks nicer and has a fancier animation. Same idea for rags, mop, mower and others. An inventory screen shows his gear.
+3. **Gear.** Originally "tools upgrade with use." Replaced by the decision above: a look-only inventory and a one-time Master Vac reward from the tutorial.
 4. **Helpers.** He can "find" the Roomba as a companion item. If a room hasn't been vacuumed in a while, the game gently reminds him the Roomba exists and can be sent there. Running the Roomba still counts as vacuuming.
 5. **Gentle check-ins and tips.** A fairy guide checks in kindly: what's due today, a little encouragement, a cleaning tip. Never guilt, never nagging. If he's been away a while, welcome him back and suggest one small task to restart.
 6. **Routines, starting with laundry.** A laundry area with routines for different loads and a reference for washer settings. Examples the owner will confirm: towels on hot with added sanitizer; work clothes on gentle. **Exact settings stay as clearly marked placeholders for the owner to fill in. Never make up washer settings.**

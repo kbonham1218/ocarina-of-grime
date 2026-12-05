@@ -25,7 +25,7 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 
 - Tap a room and the hero walks there, then a bottom sheet opens with that room's tasks and a Done button for each, plus Undo.
 - Each task leaves a grime blob at a spot in the room. Grime stays away for the first 35% of the timer, then creeps back to full when it's due. A room with nothing due sparkles.
-- +5 rupees per task, +20 bonus when a room goes fully sparkling.
+- +5 rupees per task. A +20 bonus (red rupee, +25 total) only when the *whole house* becomes sparkling at the same time. Rooms still sparkle on the map but give no bonus. Undo takes back the bonus too.
 - Hearts (10, with halves) and a percentage show how clean the whole house is.
 - Quest log under the map shows the 8 grimiest tasks.
 - Seasons: grass grows March through October (mow every 14 days); leaves pile on the porch October through January (blow every 14 days). Out of season, those tasks show as resting.
@@ -51,11 +51,7 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 
 - **Laundry room ("Spin Cycle Shrine").** Tapping it opens a card: Towels & bedding, or Clothes. After picking, he taps and holds the gold button for 2 seconds while a clump of laundry tosses into the washer (beige, white and grey for towels; navy, green and blue for clothes). It remembers the last load and when. Washer settings for each load are in the `LOADS` object as `Settings not filled in yet` placeholders. Never fill them in without the owner.
 - The tap-and-hold code (`hold`, `holdStart`, `holdEnd`, `HOLD_MS`) is written to be reused for the room interactions later.
-- After any task, a "you got an item" screen shows the hero holding a rupee overhead with sparkles. Green rupee for +5, red rupee for +25 when the room becomes sparkling. Tap to close, or it closes itself after 3.5 seconds.
-
-### Known quirk (not fixed yet)
-
-- Undo always takes back 5 rupees, even when that task had earned the +20 room bonus.
+- After any task, a "you got an item" screen shows the hero holding a rupee overhead with sparkles. Green rupee for +5, red rupee for +25 when the whole house becomes sparkling. Tap to close, or it closes itself after 3.5 seconds.
 
 ## Decisions so far
 

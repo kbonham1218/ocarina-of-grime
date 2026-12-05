@@ -336,13 +336,14 @@ const drawSheet=()=>{
     }).join('');
 };
 const toast=msg=>{const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200)};
+// +5 per task. The big +25 only comes when the whole house is sparkling at the same time.
+const houseClean=()=>tasks.filter(active).every(t=>dirt(t)===0);
+let bonus={};
 const complete=id=>{
-  const t=taskById[id],wasRoom=roomDirt(t.room);
+  const t=taskById[id],wasClean=houseClean();
   undo[id]=state.done[id]??null;
-  state.done[id]=Date.now();state.rupees+=5;
-  const nowRoom=roomDirt(t.room);
-  const where=t.room==='yard'?'The yard':byId[t.room].name;
-  if(nowRoom===0&&wasRoom!==0){state.rupees+=20;itemGet(true,'You got a Red Rupee!',`+25 rupees · ${where} is sparkling`)}
+  state.done[id]=Date.now();state.rupees+=5;bonus[id]=0;
+  if(houseClean()&&!wasClean){state.rupees+=20;bonus[id]=20;itemGet(true,'You got a Red Rupee!','+25 rupees · The whole house is sparkling!')}
   else itemGet(false,'You got a Green Rupee!',`+5 rupees · ${t.quest} cleared`);
   save();render();
 };
@@ -374,7 +375,7 @@ const itemGet=(big,title,sub)=>{
 const revert=id=>{
   if(undo[id]===null)delete state.done[id];else state.done[id]=undo[id];
   if(id==='laundry-load'){if(prevLoad)state.lastLoad=prevLoad;else delete state.lastLoad}
-  state.rupees=Math.max(0,state.rupees-5);delete undo[id];save();render();
+  state.rupees=Math.max(0,state.rupees-5-(bonus[id]||0));delete undo[id];delete bonus[id];save();render();
 };
 
 // Dishwasher Dungeon

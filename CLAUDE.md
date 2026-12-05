@@ -49,8 +49,11 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 | Mow | 14 days, March to October |
 | Leaves | 14 days, October to January |
 
-- **Laundry room ("Spin Cycle Shrine").** Tapping it opens a card: Towels & bedding, or Clothes. After picking, he taps and holds the gold button for 2 seconds while a clump of laundry tosses into the washer (beige, white and grey for towels; navy, green and blue for clothes). It remembers the last load and when. Washer settings for each load are in the `LOADS` object as `Settings not filled in yet` placeholders. Never fill them in without the owner.
-- The tap-and-hold code (`hold`, `holdStart`, `holdEnd`, `HOLD_MS`) is written to be reused for the room interactions later.
+- **Laundry room ("Spin Cycle Shrine").** Tapping it opens a card: Towels & bedding, or Clothes. After picking, he taps and holds the gold button for 2 seconds while a clump of laundry tosses into the washer (beige, white and grey for towels; navy, green and blue for clothes). It remembers the last load and when. Washer settings for each load are in the `LOADS` object and came from the owner. Don't change them without asking.
+- The tap-and-hold code is shared. A target is `{p, done, paint(p), finish()}`; `holdTarget(el)` maps an element (`[data-hold]` or `[data-pspot]`) to its target. Reuse this for every new room interaction.
+- **Tutorial** runs once on first open (`state.tutorialDone`). Fairy says hi, spotlights the hearts, rupees and Bag, opens the bag with the Master Vac grayed out, then a **practice Living Room** with three glowing spots (Tidy up, Vacuum, Dust). Each spot is tap and hold. First rupee, then "Only 2 jobs left...", then "Last one!", then "You earned the Master Vac!" (hero holds a generic stick vac overhead) and the fairy sends him to the map. Practice never touches the real Living Room. Rupees from practice count the first time only; a replay gives none. "Replay tutorial" button is in the footer. "Start fresh" keeps `tutorialDone` and `masterVac`.
+- **Fairy guide** lives in the bottom-right corner (blue glow, flapping wings). Tap for a tip from `TIPS`, which came from the owner (including the Triforce Elixir recipe and where supplies live). Don't add tips without asking.
+- **Bag** button in the HUD opens a look-only inventory of 8 tool icons. Only the Master Vac can be locked (`state.masterVac`).
 - After any task, a "you got an item" screen shows the hero holding a rupee overhead with sparkles. Green rupee for +5, red rupee for +25 when the whole house becomes sparkling. Tap to close, or it closes itself after 3.5 seconds.
 
 ## Decisions so far
@@ -64,7 +67,7 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - **Kitchen:** drop the Dishwasher Dungeon dish game when the room interactions are built. The dishwasher becomes a tap-and-hold like everything else (loading, unloading, or the door opening and closing).
 - **Tutorial room:** a practice version of the Living Room that is *not* part of normal gameplay and doesn't affect the real Living Room's timers. Three real chores: tidy up the clutter, vacuum, dust. He hasn't played yet, so the tutorial runs the first time the game opens.
 - **Inventory items:** rag, spray bottle, sponge, duster, starter vacuum, Master Vac (locked until the tutorial), mop, leaf blower. No plunger.
-- Build priority: the item moment (done), laundry (done), then inventory plus tutorial, then the room interaction and animations. The fairy guide is next after those. The Roomba helper and mowing are later.
+- Build priority: the item moment (done), laundry (done), inventory plus tutorial plus fairy tips (done), then the room interactions and animations (vacuum and wipe first, dishwasher as a hold, replacing the dish game). The fairy guide is next after those. The Roomba helper and mowing are later.
 
 ## Original wish list
 

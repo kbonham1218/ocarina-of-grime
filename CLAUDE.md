@@ -52,7 +52,8 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - **Laundry room ("Spin Cycle Shrine").** Tapping it opens a card: Towels & bedding, or Clothes. After picking, he taps and holds the gold button for 2 seconds while a clump of laundry tosses into the washer (beige, white and grey for towels; navy, green and blue for clothes). It remembers the last load and when. Washer settings for each load are in the `LOADS` object and came from the owner. Don't change them without asking.
 - The tap-and-hold code is shared. A target is `{p, done, paint(p), finish()}`; `holdTarget(el)` maps an element (`[data-hold]` or `[data-pspot]`) to its target. Reuse this for every new room interaction.
 - **Tutorial** runs once on first open (`state.tutorialDone`). Fairy says hi, spotlights the hearts, rupees and Bag, opens the bag with the Master Vac grayed out, then a **practice Living Room** with three glowing spots (Tidy up, Vacuum, Dust). Each spot is tap and hold. First rupee, then "Only 2 jobs left...", then "Last one!", then "You earned the Master Vac!" (hero holds a generic stick vac overhead) and the fairy sends him to the map. Practice never touches the real Living Room. Rupees from practice count the first time only; a replay gives none. "Replay tutorial" button is in the footer. "Start fresh" keeps `tutorialDone` and `masterVac`.
-- **Fairy guide** lives in the bottom-right corner (blue glow, flapping wings). Tap for a tip from `TIPS`, which came from the owner (including the Triforce Elixir recipe and where supplies live). Don't add tips without asking.
+- **Sani, the fairy guide** (her name is a play on the fairy guide from the old games plus "sanitize"). She lives in the bottom-right corner (blue glow, flapping wings). Tapping her opens a small menu: a tip from `TIPS`, or **Sani's Cleaning Guide**, a look-up of what to use where (`GUIDE`, grouped by room with expandable sections). Tips and guide entries come from the owner. Entries set to `TBD` show "Not filled in yet." Never fill those by guessing.
+- Triforce Elixir: 1 teaspoon of Tide and 1/3 cup of bleach in a gallon of **warm** water. The owner confirmed Tide and bleach are fine together.
 - **Bag** button in the HUD opens a look-only inventory of 8 tool icons. Only the Master Vac can be locked (`state.masterVac`).
 - After any task, a "you got an item" screen shows the hero holding a rupee overhead with sparkles. Green rupee for +5, red rupee for +25 when the whole house becomes sparkling. Tap to close, or it closes itself after 3.5 seconds.
 
@@ -68,6 +69,14 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - **Tutorial room:** a practice version of the Living Room that is *not* part of normal gameplay and doesn't affect the real Living Room's timers. Three real chores: tidy up the clutter, vacuum, dust. He hasn't played yet, so the tutorial runs the first time the game opens.
 - **Inventory items:** rag, spray bottle, sponge, duster, starter vacuum, Master Vac (locked until the tutorial), mop, leaf blower. No plunger.
 - Build priority: the item moment (done), laundry (done), inventory plus tutorial plus fairy tips (done), then the room interactions and animations (vacuum and wipe first, dishwasher as a hold, replacing the dish game). The fairy guide is next after those. The Roomba helper and mowing are later.
+
+## Next big step: room makeovers (owner's ideas)
+
+Tapping a room should open a close-up of that room drawn like the tutorial room, with themed mess that he cleans by tap and hold:
+- Prince's Room: toys as clutter.
+- Royal Chambers: a few dishes on the nightstands, clothes on chairs, an unmade bed.
+- Bathrooms: toiletries on the counters, a ring in the toilet, clothes on the floor, a thin veil of grime on the tub and shower.
+- Kitchen: little spills and dirt on the floor and counters, dishes in the sink. The dishwasher alternates: load it one time, and the next time he opens the kitchen it needs unloading.
 
 ## Original wish list
 

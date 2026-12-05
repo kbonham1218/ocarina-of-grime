@@ -133,6 +133,13 @@ h2{color:var(--gold);font-size:24px;margin:26px 0 10px}
 [data-pspot]:focus-visible .pring{stroke:#fff}
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.18);opacity:.45}}
+.guide{display:grid;gap:8px}
+.guide details{background:var(--night2);border:1px solid rgba(159,220,255,.15);border-radius:10px;padding:0 12px}
+.guide summary{font:700 16px var(--display);color:var(--gold);padding:12px 0;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.guide dl{margin:0 0 12px}
+.guide dt{font-weight:700}
+.guide dd{margin:0 0 8px;color:var(--muted)}
+.tbd{font-style:italic;opacity:.75}
 footer{margin-top:26px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 @media(prefers-reduced-motion:reduce){.twinkle{animation:none}#hero{transition:none}.itemget *{animation:none!important}.fairy,.wing,.pulse{animation:none!important}}
 </style>
@@ -189,7 +196,7 @@ footer{margin-top:26px;color:var(--muted);font-size:14px;display:flex;flex-wrap:
 <div class="game" id="game" hidden></div>
 <div class="toast" id="toast" hidden></div>
 <div class="tblock" id="tblock" hidden></div>
-<button class="fairy" id="fairy" data-fairy aria-label="Fairy guide: tap for a tip"><svg viewBox="-30 -30 60 60" aria-hidden="true">
+<button class="fairy" id="fairy" data-fairy aria-label="Sani the fairy: tips and cleaning guide"><svg viewBox="-30 -30 60 60" aria-hidden="true">
   <defs><radialGradient id="fglow"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#c9edff"/><stop offset=".6" stop-color="#7cc8ff" stop-opacity=".45"/><stop offset="1" stop-color="#7cc8ff" stop-opacity="0"/></radialGradient></defs>
   <circle r="28" fill="url(#fglow)"/>
   <g transform="rotate(-20 -3 -2)"><ellipse class="wing wingL" cx="-11" cy="-5" rx="10" ry="14" fill="#eaf8ff" opacity=".75"/></g>
@@ -530,7 +537,7 @@ document.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')holdEnd()}
 // ---------- Fairy guide ----------
 // Tips come from the owner. Keep them kind and short.
 const TIPS=[
-  'Never mix cleaners. The only exception is the Triforce Elixir: 1 teaspoon of Tide and 1/3 cup of bleach in a gallon of hot water.',
+  'Never mix cleaners. The only exception is the Triforce Elixir: 1 teaspoon of Tide and 1/3 cup of bleach in a gallon of warm water.',
   'Using something strong? Crack a window and turn on the fan.',
   'Dust first, then vacuum, so anything that falls gets picked up.',
   'Toilet bowl cleaner lives under the sink in each bathroom.',
@@ -541,9 +548,37 @@ const TIPS=[
 ];
 const miniFairy='<svg viewBox="-30 -30 60 60" aria-hidden="true"><circle r="28" fill="url(#fglow)"/><ellipse cx="-11" cy="-5" rx="10" ry="14" fill="#eaf8ff" opacity=".75" transform="rotate(-20 -3 -2)"/><ellipse cx="11" cy="-5" rx="10" ry="14" fill="#eaf8ff" opacity=".75" transform="rotate(20 3 -2)"/><circle r="6.5" fill="#fff"/></svg>';
 let tipAt=Math.floor(Math.random()*TIPS.length);
-const talk=(html,btns)=>{const el=document.getElementById('talk');el.innerHTML=`<div class="talkhead">${miniFairy}Fairy</div>${html}<div class="btns">${btns}</div>`;el.hidden=false};
+const talk=(html,btns)=>{const el=document.getElementById('talk');el.innerHTML=`<div class="talkhead">${miniFairy}Sani</div>${html}<div class="btns">${btns}</div>`;el.hidden=false};
 const hideTalk=()=>{document.getElementById('talk').hidden=true};
-const showTip=next=>{if(next)tipAt=(tipAt+1)%TIPS.length;talk(`<p>${esc(TIPS[tipAt])}</p>`,'<button class="btn ghost" data-tipnext>Another tip</button><button class="btn" data-tipclose>Thanks!</button>')};
+const showTip=next=>{if(next)tipAt=(tipAt+1)%TIPS.length;talk(`<p>${esc(TIPS[tipAt])}</p>`,'<button class="btn ghost" data-tipnext>Another tip</button><button class="btn ghost" data-guide>Cleaning guide</button><button class="btn" data-tipclose>Thanks!</button>')};
+const fairyMenu=()=>talk('<p>Hey, hero! What do you need?</p>','<button class="btn ghost" data-tipclose>Nothing, thanks</button><button class="btn ghost" data-tipnext>A tip</button><button class="btn" data-guide>Cleaning guide</button>');
+
+// ---------- Sani's cleaning guide ----------
+// What to use where. TBD entries are waiting on the owner. Don't fill them in by guessing.
+const TBD=null;
+const GUIDE=[
+  ['Kitchen',[['Counters',TBD],['Stovetop',TBD],['Sink',TBD],['Floor',TBD]]],
+  ['Bathrooms',[
+    ['Toilet','Toilet bowl cleaner, under the sink in each bathroom. Bowl cleaner first. Scrub, flush, then wipe the lid, seat and rim.'],
+    ['Sink and counters',TBD],['Tub and shower',TBD],['Mirror',TBD],
+    ['Floor','Vacuum the tile for hair and dust. Never where there might be pee. Remember the owl.']]],
+  ['Floors and rugs',[['Everyday vacuuming','The Roomba counts.'],['Rugs','Deep vacuum by hand. The Roomba doesn\'t count for rugs.'],['Wood floors',TBD],['Tile floors',TBD]]],
+  ['Dusting',[['Furniture and shelves',TBD]]],
+  ['Laundry',[['Towels & bedding','LOADS:towels'],['Clothes','LOADS:clothes']]],
+  ['Special mixes',[['Triforce Elixir','1 teaspoon of Tide and 1/3 cup of bleach in a gallon of warm water. Never mix any other cleaners.'],['What the Elixir is for',TBD]]],
+  ['Where things live',[
+    ['Toilet bowl cleaner','Under the sink in each bathroom.'],
+    ['Supply caddy and rags','The laundry room.'],
+    ['Mop, vacuums and carpet cleaners','The den closet.'],
+    ['Dyson and Roomba','The den.']]]
+];
+const openGuide=()=>{
+  hideTalk();gameMode='guide';
+  const val=v=>v===TBD?'<span class="tbd">Not filled in yet</span>':v.startsWith('LOADS:')?esc(LOADS[v.slice(6)].settings.join(' · ')):esc(v);
+  const secs=GUIDE.map(([title,rows])=>`<details><summary>${esc(title)}</summary><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${val(v)}</dd>`).join('')}</dl></details>`).join('');
+  document.getElementById('game').innerHTML=`<div class="gbox"><div class="shead"><div><h2 style="margin:0">Sani's Cleaning Guide</h2><p class="pmsg">${miniFairy}<span>What to use where. Tap a section to open it.</span></p></div><button class="x" data-gclose aria-label="Close">×</button></div><div class="guide">${secs}</div></div>`;
+  document.getElementById('game').hidden=false;
+};
 
 // ---------- Bag (just for looks) ----------
 const ICONS={
@@ -572,7 +607,7 @@ const openBag=tour=>{
 // Runs once on first open. The practice room is pretend: it never touches the real Living Room.
 let tut={on:false};
 const STEPS=[
-  ['hello',null,'Hi Linkeal! I\'m your fairy guide. Before your first quest, let\'s take a quick look around.'],
+  ['hello',null,'Hi Linkeal! I\'m Sani, your fairy guide. Before your first quest, let\'s take a quick look around.'],
   ['hearts','heartpill','These hearts show how clean the whole house is. They fill up as you clean and drain as grime creeps back.'],
   ['rupees','rupeepill','You earn a rupee for every chore. Get the whole house sparkling at the same time for a big red one.'],
   ['bag','bagbtn','This is your bag. It holds your cleaning tools. Take a peek!']
@@ -685,7 +720,7 @@ const practiceDone=k=>{
     itemGet('vac','You earned the Master Vac!',"It's in your bag now.",()=>{
       closeGame();tut.step='bye';
       const block=document.getElementById('tblock');block.hidden=false;block.classList.add('dim');
-      talk('<p>Your real house is waiting. Tap me anytime for tips.</p>','<button class="btn" data-tdone>Let\'s go!</button>');
+      talk('<p>Your real house is waiting. Tap me anytime for tips and the cleaning guide.</p>','<button class="btn" data-tdone>Let\'s go!</button>');
     });
   };
   setTimeout(()=>itemGet('green','You got a Green Rupee!',sub,after),reduceMotion()?0:350);
@@ -701,7 +736,8 @@ document.addEventListener('click',e=>{
   if(q('[data-tpractice]'))return openPractice();
   if(q('[data-tdone]'))return endTut();
   if(tut.on)return;
-  if(q('[data-fairy]'))return showTip();
+  if(q('[data-fairy]'))return fairyMenu();
+  if(q('[data-guide]'))return openGuide();
   if(q('[data-tipnext]'))return showTip(true);
   if(q('[data-tipclose]'))return hideTalk();
   if(q('[data-bag]'))return openBag(false);

@@ -12,7 +12,7 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 ## How it's built
 
 - Everything lives in one file, `index.html`: HTML, CSS and JavaScript together. No build step, no frameworks, no npm. Keep it that way unless the owner agrees to change it.
-- Hosted on GitHub Pages and played on one iPhone, saved to the home screen. It has to work in iPhone Safari and Chrome, in portrait, with thumbs.
+- Hosted on GitHub Pages from the `main` branch and played on one iPhone, saved to the home screen. It has to work in iPhone Safari and Chrome, in portrait, with thumbs.
 - The map is one inline SVG (`#map`, viewBox `70 160 850 1040`). Rooms are defined in the `rooms` array with x, y, width and height in SVG units. The yard is drawn around the house.
 - Tasks are defined with `add(room, id, quest, what, everyNDays, spot, note)`. The task id becomes `room-id`, for example `kitchen-dishes`.
 - Progress saves to `localStorage` under the key `ocarina-of-grime-v1`. The state shape is `{done: {taskId: timestampMs}, rupees: number}`.
@@ -43,11 +43,14 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 | Couch cushion covers | 90 days |
 | Kitchen counters, sweep | 3 days |
 | Dishwasher | 1 day |
+| Laundry load (no vacuum task in the laundry room) | 2 days |
 | Bathroom weekly wipe (toilet, sink, floor) | 7 days |
 | Bathroom deep clean | 182 days |
 | Mow | 14 days, March to October |
 | Leaves | 14 days, October to January |
 
+- **Laundry room ("Spin Cycle Shrine").** Tapping it opens a card: Towels & bedding, or Clothes. After picking, he taps and holds the gold button for 2 seconds while a clump of laundry tosses into the washer (beige, white and grey for towels; navy, green and blue for clothes). It remembers the last load and when. Washer settings for each load are in the `LOADS` object as `Settings not filled in yet` placeholders. Never fill them in without the owner.
+- The tap-and-hold code (`hold`, `holdStart`, `holdEnd`, `HOLD_MS`) is written to be reused for the room interactions later.
 - After any task, a "you got an item" screen shows the hero holding a rupee overhead with sparkles. Green rupee for +5, red rupee for +25 when the room becomes sparkling. Tap to close, or it closes itself after 3.5 seconds.
 
 ### Known quirk (not fixed yet)
@@ -62,7 +65,10 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - **Don't make it too much of a game.** The point is to clean a real house. Gear doesn't level up with use and doesn't do anything.
 - **Inventory is just for looks.** A simple screen of little cleaning-tool icons. Locked items are grayed out.
 - **One-time tutorial.** The first time he plays, the game walks him through one room: "tap and hold to clean," his first rupee, then "only 2 jobs left," and when that room is done, "You earned the Master Vac!" (looks like a generic stick vacuum, no brand). That unlocks it in the inventory. It happens once, as a gift for finishing the tutorial, and never repeats.
-- Build priority: the item moment (done), then laundry, then inventory plus tutorial, then the room interaction and animations. The fairy guide is next after those. The Roomba helper and mowing are later.
+- **Kitchen:** drop the Dishwasher Dungeon dish game when the room interactions are built. The dishwasher becomes a tap-and-hold like everything else (loading, unloading, or the door opening and closing).
+- **Tutorial room:** a practice version of the Living Room that is *not* part of normal gameplay and doesn't affect the real Living Room's timers. Three real chores: tidy up the clutter, vacuum, dust. He hasn't played yet, so the tutorial runs the first time the game opens.
+- **Inventory items:** rag, spray bottle, sponge, duster, starter vacuum, Master Vac (locked until the tutorial), mop, leaf blower. No plunger.
+- Build priority: the item moment (done), laundry (done), then inventory plus tutorial, then the room interaction and animations. The fairy guide is next after those. The Roomba helper and mowing are later.
 
 ## Original wish list
 
@@ -79,6 +85,7 @@ The goal is to make it more playable and rewarding, a bit like the Finch self-ca
 
 - The owner isn't a developer but learns fast. Explain what I'm doing and why in plain language, with the reasoning behind it. Don't talk down.
 - **One change at a time.** Finish one step, explain how to test it on the phone, and wait for the owner's go-ahead before starting the next.
+- The owner gave permission to push finished, tested changes straight to `main` so they show up on the phone. Still commit to the working branch too.
 - Ask before adding anything that costs money, needs an account, or sends data anywhere.
 - Don't remove existing features unless the owner asks.
 - If something is unclear, ask. If I have to assume something, say so plainly so the owner can correct it. Don't invent facts (washer settings, cleaning products, house details).

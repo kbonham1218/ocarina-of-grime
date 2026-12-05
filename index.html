@@ -1104,7 +1104,9 @@ const showTip=next=>{if(next)tipAt=(tipAt+1)%TIPS.length;talk(`<p>${esc(TIPS[tip
 // After 4+ days away she just welcomes him back and suggests one small thing. Never counts, never guilt.
 // Rooms where the Roomba does the vacuuming. Its reminder shows once a floor has waited 2+ days past due.
 const ROOMBA_ROOMS=['mbed','sbed','living','dining','play','office','hall1','hall2'];
-const roombaRoom=room=>{if(!ROOMBA_ROOMS.includes(room))return false;const t=taskById[room+'-vac'];return!!t&&dirt(t)>0&&daysLeft(t)<-2};
+const roombaRoom=room=>{if(!ROOMBA_ROOMS.includes(room))return false;const t=taskById[room+'-vac'];if(!t||dirt(t)===0||daysLeft(t)>=-2)return false;
+  // A floor that's never been vacuumed only gets the reminder after his first week, so a new save isn't all Roomba.
+  return !!state.done[t.id]||Date.now()-(state.since||Date.now())>7*DAY};
 const roomName=id=>id==='yard'?'Yard':byId[id].name;
 const dueOrder=()=>tasks.filter(t=>active(t)&&dirt(t)>0).sort((a,b)=>daysLeft(a)-daysLeft(b)||dirt(b)-dirt(a));
 const checkIn=()=>{
@@ -1133,7 +1135,7 @@ const fairyMenu=()=>talk('<p>Hey, hero! What do you need?</p>','<button class="b
 // What to use where. TBD entries are waiting on the owner. Don't fill them in by guessing.
 const TBD=null;
 const GUIDE=[
-  ['Kitchen',[['Counters','Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.'],['Stovetop',TBD],['Sink',TBD],['Floor','Sweep. To mop, use the Tri-Force.']]],
+  ['Kitchen',[['Counters','Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.'],['Stovetop','Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.'],['Sink','Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.'],['Floor','Sweep. To mop, use the Tri-Force.']]],
   ['Bathrooms',[
     ['Toilet','Bowl Potion (Lysol Power toilet bowl gel) inside the bowl only. Let it sit a minute, scrub with the Deku Stick (toilet brush), flush. Then a Deku Wipe (Clorox wipe) on the lid, the seat, under the seat and the top of the bowl.'],
     ['Sink and counters','Weekly: a Deku Wipe (Clorox wipe). Deep clean: soak the drain, faucet and knobs with cleaner, scrub with the Zora Brush (bristle brush), and wipe the gunk up with a paper towel.'],
@@ -1361,7 +1363,7 @@ const weather=async()=>{
   }catch(e){}
 };
 
-const start=()=>{render();weather();setInterval(render,60000);if(!state.tutorialDone)startTut();else setTimeout(maybeCheckIn,600)};
+const start=()=>{if(!state.since){state.since=Date.now();save()}render();weather();setInterval(render,60000);if(!state.tutorialDone)startTut();else setTimeout(maybeCheckIn,600)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render();maybeCheckIn()}else if(state.tutorialDone){state.lastVisit=Date.now();save()}});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }

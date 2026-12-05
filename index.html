@@ -1135,7 +1135,7 @@ const fairyMenu=()=>talk('<p>Hey, hero! What do you need?</p>','<button class="b
 // What to use where. TBD entries are waiting on the owner. Don't fill them in by guessing.
 const TBD=null;
 const GUIDE=[
-  ['Kitchen',[['Counters','Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.'],['Stovetop','Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.'],['Sink','Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.'],['Floor','Sweep. To mop, use the Tri-Force.']]],
+  ['Kitchen',[['Counters, sink and stovetop','Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.'],['Floor','Sweep. To mop, use the Tri-Force.']]],
   ['Bathrooms',[
     ['Toilet','Bowl Potion (Lysol Power toilet bowl gel) inside the bowl only. Let it sit a minute, scrub with the Deku Stick (toilet brush), flush. Then a Deku Wipe (Clorox wipe) on the lid, the seat, under the seat and the top of the bowl.'],
     ['Sink and counters','Weekly: a Deku Wipe (Clorox wipe). Deep clean: soak the drain, faucet and knobs with cleaner, scrub with the Zora Brush (bristle brush), and wipe the gunk up with a paper towel.'],
@@ -1180,8 +1180,8 @@ const ICONS={
   mop:'<path d="M35 3 L24 30" stroke="#a8743f" stroke-width="3" stroke-linecap="round"/><rect x="18" y="28" width="12" height="5" rx="2" fill="#5b9bd5"/><path d="M19 33 l-6 11 M22 33 l-3 12 M25 33 l0 12 M28 33 l3 12 M30 33 l6 10" stroke="#ece6d6" stroke-width="3" stroke-linecap="round"/>',
   blower:'<path d="M24 14 h12 q6 0 6 6 v8 q0 6 -6 6 h-12z" fill="#d9822b"/><path d="M28 14 q2 -8 10 -6" stroke="#333" stroke-width="3" fill="none"/><rect x="4" y="21" width="22" height="7" rx="3" fill="#555"/><path d="M1 18 h-0 M2 31 l-1 0" stroke="#cdeeff" stroke-width="2" stroke-linecap="round"/>'
 };
-// Names from the original guide (Kokiri Rags, Happy Mask Sponge, Kokiri Canister, Master Vac, Megaton Mop) and from the owner (Clementine Charm, Fairy Duster).
-const BAG=[['rag','Kokiri Rags'],['spray','Clementine Charm'],['sponge','Happy Mask Sponge'],['duster','Fairy Duster'],['vac','Kokiri Canister'],['mvac','Master Vac'],['mop','Megaton Mop'],['blower','Leaf Blower']];
+// Names from the original guide (Kokiri Rags, Happy Mask Sponge, Kokiri Canister, Master Vac, Megaton Mop) and from the owner (Clementine Charm, Fairy Duster, Leaf Waker, a play on the Wind Waker).
+const BAG=[['rag','Kokiri Rags'],['spray','Clementine Charm'],['sponge','Happy Mask Sponge'],['duster','Fairy Duster'],['vac','Kokiri Canister'],['mvac','Master Vac'],['mop','Megaton Mop'],['blower','Leaf Waker']];
 const openBag=tour=>{
   if(tour){hideTalk();clearSpots()}
   gameMode='bag';

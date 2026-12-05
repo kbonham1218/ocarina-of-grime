@@ -18,6 +18,7 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - Progress saves to `localStorage` under the key `ocarina-of-grime-v1`. The state shape is `{done: {taskId: timestampMs}, rupees: number}`.
   - **Never break existing saves.** When adding new things to state (gear, helpers, history, last visit), read old saves and fill in defaults. Don't rename the key or wipe data.
   - The game only stores the *last* time each task was done, not a history. Anything that needs counts (like gear levels) has to start counting from when that feature ships.
+- **Home Screen icon:** a green rupee with sparkles on the night-blue background, a 180x180 PNG embedded as a data URI in `<link rel="apple-touch-icon">` (iPhone won't use an SVG there). He adds it to the Home Screen from Chrome. After an icon change, delete the shortcut and add it again; the phone keeps the old icon otherwise.
 - `window.claude?.hot` hooks near the bottom come from the original artifact environment. They're harmless on GitHub Pages. Leave them in.
 - Outside requests the page already makes: Google Fonts (Cinzel, Alegreya Sans) and Open-Meteo for weather at zip 70806 (lat 30.44, lon -91.13). Both are free and need no key or account. **Ask before adding any other outside request, anything that costs money, or anything that needs an account.**
 

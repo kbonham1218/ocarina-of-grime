@@ -45,7 +45,7 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 | Dishwasher | 1 day |
 | Laundry load (no vacuum task in the laundry room) | 2 days |
 | Bathroom weekly wipe (toilet, sink, floor) | 7 days |
-| Bathroom deep clean | 182 days |
+| Bathroom deep clean | 60 days (owner changed from twice a year) |
 | Mow | 14 days, March to October |
 | Leaves | 14 days, October to January |
 
@@ -79,7 +79,9 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
   - Our Chamber: beige tile floor, separate glass shower, tub under a window.
   - Prince's Chamber: black and white checkered floor, one big tub with a rubber duck and boat, green step stool by the toilet.
 - Tools live in `top()` inside a `pointer-events="none"` group so they never block a hold.
-- Still to convert: Royal Chambers, Prince's Room, then the other rooms.
+- **Prince's Room: done.** Navy starry wall and a space theme (original art only, no real Star Wars characters or ships, since that's someone else's IP). White bunk bed (blue top blanket, green bottom), dresser with brick builds, blue rug. Tidy = bricks, toy ship and glowing toy sword fly into a red bin. Bedding = bunks crossfade from rumpled to made. Dust = Fairy Duster on the dresser. Rug = Master Vac. Vacuum = the Roomba does a lap of the floor (the Roomba counts for vacuuming).
+- Timers are easy to change any time; the owner tunes them as we go.
+- Still to convert: Royal Chambers, then the other rooms.
 - The owner's floors are tile, not real wood, so the Tri-Force is fine for mopping.
 - The original strategy guide (bathroom deep clean, item names like Deku Wipes, Bowl Potion, Kokiri Rags, the Tri-Force, the owl's rules) is the source for the cleaning guide. Its real product names are in `GUIDE`.
 

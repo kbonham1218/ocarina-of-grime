@@ -232,6 +232,9 @@ const byId=Object.fromEntries(rooms.map(r=>[r.id,r]));
 const tasks=[];
 const add=(room,id,quest,what,every,spot,note='')=>tasks.push({room,id:room+'-'+id,quest,what,every,spot,note});
 const ring=[[.28,.34],[.72,.34],[.28,.72],[.72,.72],[.5,.53]];
+// Tidy comes first in every main room: you can't vacuum or sweep around clutter.
+const tidy=(r,spot)=>add(r,'tidy','Clear the Clutter','Tidy up: put away dishes, clothes and toys',2,spot,'Do this first so the floors are clear for cleaning.');
+[['mbed',[.5,.2]],['sbed',[.5,.2]],['play',[.5,.2]],['living',[.2,.25]],['dining',[.5,.2]],['office',[.5,.2]],['kitchen',[.3,.3]],['mbath',[.65,.4]],['sbath',[.6,.2]]].forEach(([r,spot])=>tidy(r,spot));
 const vac=r=>add(r,'vac','Banish the Dust Bunnies','Vacuum the whole floor',7,ring[0],'Running the Roomba counts.');
 const dust=r=>add(r,'dust','Dust Sweep','Dust every surface',7,ring[1]);
 const rugs=r=>add(r,'rugs','Rug Rumble','Deep vacuum the rugs by hand (not the Roomba)',7,ring[4]);

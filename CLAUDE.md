@@ -38,6 +38,7 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 
 | Task | Every |
 |---|---|
+| Tidy ("Clear the Clutter"): Royal Chambers, Prince's Room, Game Room, Living, Dining, Office, Kitchen, both bathrooms | 2 days |
 | Vacuum (Roomba counts), dust, rugs by hand | 7 days |
 | Bedding | 30 days |
 | Couch cushion covers | 90 days |
@@ -71,6 +72,14 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - Build priority: the item moment (done), laundry (done), inventory plus tutorial plus fairy tips (done), then the room interactions and animations (vacuum and wipe first, dishwasher as a hold, replacing the dish game). The fairy guide is next after those. The Roomba helper and mowing are later.
 
 ## Next big step: room makeovers (owner's ideas)
+
+Decisions:
+- Every main room has a Tidy task, listed first and done first in the close-up, but it never locks other chores (he can still do a quick vacuum).
+- Each room close-up replaces that room's list pop-up, like the laundry room. Rooms not yet converted keep the list until their turn.
+- Dishwasher alternates load and unload. Either one counts as the daily dishwasher chore. The Dishwasher Dungeon dish game goes away.
+- No "make the bed" task. The bed looks unmade when the bedding wash is due and made when it's done.
+- Possible later idea, not built: grime creeps back slower (visually only, due dates unchanged) while a room is tidy.
+
 
 Tapping a room should open a close-up of that room drawn like the tutorial room, with themed mess that he cleans by tap and hold:
 - Prince's Room: toys as clutter.

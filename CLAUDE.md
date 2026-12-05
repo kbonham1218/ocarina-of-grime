@@ -75,7 +75,12 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 
 - Engine: `SCENES[roomId] = {spots, draw(), top(), paint(taskId, p, dirt), onDone(taskId)}`. `openScene(room)` replaces the list pop-up for any room in `SCENES` (see `goTo`). Each spot is `{task, x, y, ly, label}` in a 360x300 viewBox. Mess is drawn per task and scaled by that task's `dirt` (more clutter or dishes appear as it gets grimier). Hold a spot to clean (paint animates it), quick tap shows status and Undo in `#sinfo`. Tools go in `top()` so they draw above the rings. `motion(p)` gives no movement under reduced motion.
 - **Kitchen: done.** Cabinets are light grey-blue (#9fb3c8) and the darker floor tiles match (owner's choice). Tidy (clutter flies into cabinets), Wipe (rag over spills), Load/Unload (dishwasher alternates using `state.dw` = 'empty' or 'full' and `state.dwAt`; light shows Running for 3 hours, then Clean), Sweep (broom over crumbs). The old Dishwasher Dungeon dish game is removed; `dishArt` is kept for drawing dishes.
-- Still to convert: bathrooms, Royal Chambers, Prince's Room, then the other rooms.
+- **Bathrooms: done.** `bathScene(room, layout)` builds both. Tidy = clothes on the floor (to the hamper) and toiletries (into the cabinet). Toilet = brown ring in the bowl, toilet brush scrubs it. Sink = gunk on the counter, rag. Vacuum = hair and dust bunnies, the Master Vac. Deep clean = grime veil on the tub (and the shower glass in Our Chamber), spinner scrubber.
+  - Our Chamber: beige tile floor, separate glass shower, tub under a window.
+  - Prince's Chamber: black and white checkered floor, one big tub with a rubber duck and boat, green step stool by the toilet.
+- Tools live in `top()` inside a `pointer-events="none"` group so they never block a hold.
+- Still to convert: Royal Chambers, Prince's Room, then the other rooms.
+- The owner's floors are tile, not real wood, so the Tri-Force is fine for mopping.
 - The original strategy guide (bathroom deep clean, item names like Deku Wipes, Bowl Potion, Kokiri Rags, the Tri-Force, the owl's rules) is the source for the cleaning guide. Its real product names are in `GUIDE`.
 
 ## Room makeover ideas from the owner

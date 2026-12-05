@@ -83,7 +83,16 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - Timers are easy to change any time; the owner tunes them as we go.
 - **Royal Chambers: done.** No rug in this room, so it has no rug task (owner's call). King bed with dark green bedding and a wood headboard, a nightstand with a lamp on each side, a wide green chair in the corner. Tidy = dishes on the nightstands (off to the kitchen) and the clothes pile on the chair (to the hamper). Bedding = rumpled blanket fades over a made bed. Dust = Fairy Duster across the nightstands and headboard. Vacuum = the Roomba.
 - Bed crossfade: the made bed is always drawn solid and only the rumpled layer fades, so it never looks see-through.
-- Still to convert: Game Room, Living Room, Dining Room, Office, the two halls, and the yard.
+- **Room chore lists (owner's, as of the Living Room round):**
+  - Game Room = his office (desk, lots of screens, his clean space, rarely dirty): Tidy (kids' toys) and Vacuum only.
+  - Living Room: Tidy, Dust, Vacuum, Couch covers. No rug task.
+  - Den (the map's old "Dining Room", renamed; it's a second living room): same as Living Room. The Den is where the Dyson (Master Vac) and Roomba live and has the den closet.
+  - Office: Tidy and Vacuum.
+  - Halls: Tidy (boxes, bins, laundry baskets) and Vacuum.
+  - Yard: mowing and leaves.
+- **Living Room and Den: done.** `livingScene(room, layout)` builds both. Matching light warm grey couches (#bcb3a8). Tidy = cups, remote, blanket, toys onto a basket. Covers = stains fade while the cushions lift and settle. Dust = Fairy Duster (Living: TV stand and TV; Den: bookshelf). Vacuum = the Roomba. The Den shows the Master Vac on its charging pedestal and the Roomba dock.
+- Note: scene code that uses shared art (`ART`, `BRICK`, `CUP`...) has to come after those are defined, or the page fails to load. Keep new scenes just above the Fairy guide section.
+- Still to convert: Game Room, Office, the two halls, and the yard.
 - The owner's floors are tile, not real wood, so the Tri-Force is fine for mopping.
 - The original strategy guide (bathroom deep clean, item names like Deku Wipes, Bowl Potion, Kokiri Rags, the Tri-Force, the owl's rules) is the source for the cleaning guide. Its real product names are in `GUIDE`.
 

@@ -218,7 +218,7 @@ const rooms=[
   R('sbed',"Prince's Room",125,470,200,220,WOOD),
   R('play','Game Room',440,470,170,265,CARPET),
   R('hall2','Hall',325,610,115,125,WOOD),
-  R('dining','Dining Room',615,525,210,290,WOOD),
+  R('dining','Den',615,525,210,290,WOOD),
   R('sbath',"Prince's Chamber",125,690,195,170,TILE),
   R('living','Living Room',320,735,295,205,WOOD),
   R('office','Office',125,860,195,185,WOOD)
@@ -229,16 +229,19 @@ const tasks=[];
 const add=(room,id,quest,what,every,spot,note='')=>tasks.push({room,id:room+'-'+id,quest,what,every,spot,note});
 const ring=[[.28,.34],[.72,.34],[.28,.72],[.72,.72],[.5,.53]];
 // Tidy comes first in every main room: you can't vacuum or sweep around clutter.
-const tidy=(r,spot)=>add(r,'tidy','Clear the Clutter','Tidy up: put away dishes, clothes and toys',2,spot,'Do this first so the floors are clear for cleaning.');
+const tidy=(r,spot,what='Tidy up: put away dishes, clothes and toys')=>add(r,'tidy','Clear the Clutter',what,2,spot,'Do this first so the floors are clear for cleaning.');
 [['mbed',[.5,.2]],['sbed',[.5,.2]],['play',[.5,.2]],['living',[.2,.25]],['dining',[.5,.2]],['office',[.5,.2]],['kitchen',[.3,.3]],['mbath',[.65,.4]],['sbath',[.6,.2]]].forEach(([r,spot])=>tidy(r,spot));
+['hall1','hall2'].forEach(r=>tidy(r,[.5,.3],'Tidy up: boxes, bins and laundry baskets'));
 const vac=r=>add(r,'vac','Banish the Dust Bunnies','Vacuum the whole floor',7,ring[0],'Running the Roomba counts.');
 const dust=r=>add(r,'dust','Dust Sweep','Dust every surface',7,ring[1],'Use the Fairy Duster (Swiffer duster).');
 const rugs=r=>add(r,'rugs','Rug Rumble','Deep vacuum the rugs by hand (not the Roomba)',7,ring[4]);
 const couch=r=>add(r,'couch','Cushion Crusade','Wash the couch cushion covers',90,ring[3]);
 const bed=r=>add(r,'bed','Fresh Linens','Wash the bedding',30,ring[2]);
-['mbed','sbed','office','living','dining'].forEach(r=>{vac(r);dust(r);if(r!=='mbed')rugs(r)}); // no rug in the Royal Chambers
-['play'].forEach(r=>{vac(r);dust(r)});
-['living','dining','play'].forEach(couch);
+// Owner's lists. Game Room is his office: just tidy and vacuum. The Dining Room is really the Den.
+['mbed','sbed','office','living','dining','play'].forEach(vac);
+['mbed','sbed','living','dining'].forEach(dust);
+['sbed'].forEach(rugs);
+['living','dining'].forEach(couch);
 ['mbed','sbed'].forEach(bed);
 ['hall1','hall2'].forEach(vac);
 add('laundry','load','Spin Cycle Shrine','Wash a load of laundry',2,[.5,.55],'Pick a load, then hold to toss it in.');
@@ -859,6 +862,82 @@ SCENES.sbath=bathScene('sbath',{
     <g transform="translate(334 250)"><path d="M-16 -16 h32 l-4 30 h-24z" fill="#c49a5a" stroke="#8a6a3a" stroke-width="2"/><path d="M-14 -6 h28 M-13 4 h26" stroke="#8a6a3a" stroke-width="2"/></g>`,
   clutter:[[30,134,ART.duck(),30,226],[56,135,ART.boat(),30,226],[284,111,ART.brushcup(),307,170],[330,113,ART.pump('#7fbf6a'),307,170],
     [100,246,ART.shirt('#e8433f'),334,240],[140,272,ART.sock('#f2d14b'),334,240],[176,250,ART.shirt('#3f9b4a'),334,240],[72,282,ART.sock('#5b9bd5'),334,240]]
+});
+
+// Living Room and Den: matching light warm grey couches. Tidy, dust, vacuum, couch covers.
+const COUCH='#bcb3a8',COUCH2='#cfc7bc',COUCH3='#a99f93';
+const livingScene=(r,o)=>({
+  spots:[{task:r+'-tidy',x:160,y:228,ly:268,label:'Tidy'},{task:r+'-couch',x:160,y:150,ly:192,label:'Covers'},
+    {task:r+'-dust',...o.spotDust,label:'Dust'},{task:r+'-vac',x:84,y:274,ly:298,label:'Vacuum'}],
+  draw(){
+    const g=rnd(r.length*7);
+    const planks=[214,234,254,274,294].map(y=>`<line x1="0" y1="${y}" x2="360" y2="${y}" stroke="#a27646" stroke-width="2"/>`).join('')+Array.from({length:12},(_,i)=>`<line x1="${(i*43+(i%2)*21)%360}" y1="${214+(i%5)*20}" x2="${(i*43+(i%2)*21)%360}" y2="${234+(i%5)*20}" stroke="#a27646" stroke-width="2"/>`).join('');
+    const fuzz=[[30,214],[120,212],[230,214],[300,232],[250,284],[40,240],[190,292],[344,280]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="5" fill="#a7a7ad"/><circle cx="4" cy="-2" r="3.5" fill="#bdbdc3"/><circle cx="-3" cy="2" r="3" fill="#94949a"/></g>`).join('');
+    const dust=Array.from({length:14},()=>{const [x0,x1,y]=o.dustAt[Math.floor(g()*o.dustAt.length)];return `<circle cx="${(x0+g()*(x1-x0)).toFixed(0)}" cy="${y-1-g()*2}" r="${(1.8+g()*2.4).toFixed(1)}" fill="#9a9a9a"/>`}).join('');
+    const stains=`<rect x="70" y="100" width="180" height="96" rx="12" fill="#8a7a62" opacity=".18"/>`+[[96,152,9,5,'#a0522d'],[176,156,7,4,'#8a6a3a'],[214,150,10,5,'#c9a66b'],[130,118,6,4,'#8a6a3a'],[232,120,5,3,'#a0522d']].map(([x,y,rx,ry,c])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity=".65"/>`).join('')+Array.from({length:10},()=>`<circle cx="${(76+g()*168).toFixed(0)}" cy="${(140+g()*22).toFixed(0)}" r="1.6" fill="#6b4f2a"/>`).join('');
+    return `<rect width="360" height="200" fill="${o.wall}"/><rect y="196" width="360" height="104" fill="#b88a57"/>${planks}
+      <g id="${r}-fuzz">${fuzz}</g>
+      ${o.decor()}
+      <g id="${r}-couch">
+        <rect x="64" y="94" width="192" height="50" rx="14" fill="${COUCH3}"/>
+        <g id="${r}-backc">${[72,134,196].map(x=>`<rect x="${x}" y="98" width="56" height="42" rx="10" fill="${COUCH}"/>`).join('')}</g>
+        <rect x="48" y="118" width="26" height="74" rx="12" fill="${COUCH3}"/><rect x="246" y="118" width="26" height="74" rx="12" fill="${COUCH3}"/>
+        <rect x="68" y="164" width="184" height="28" rx="6" fill="${COUCH3}"/>
+        <g id="${r}-seatc">${[72,134,196].map(x=>`<rect x="${x}" y="138" width="56" height="30" rx="8" fill="${COUCH2}"/>`).join('')}</g>
+        <rect x="62" y="190" width="6" height="10" fill="#5a4a3a"/><rect x="252" y="190" width="6" height="10" fill="#5a4a3a"/>
+        <g id="${r}-stains">${stains}</g>
+      </g>
+      <g><ellipse cx="160" cy="240" rx="58" ry="10" fill="#000" opacity=".15"/><rect x="104" y="214" width="112" height="14" rx="4" fill="#7a5a3c"/><rect x="112" y="228" width="6" height="18" fill="#5a4a3a"/><rect x="202" y="228" width="6" height="18" fill="#5a4a3a"/></g>
+      <g transform="translate(338 258)"><path d="M-16 -16 h32 l-4 30 h-24z" fill="#c49a5a" stroke="#8a6a3a" stroke-width="2"/><path d="M-14 -6 h28 M-13 4 h26" stroke="#8a6a3a" stroke-width="2"/></g>
+      <g id="${r}-dust">${dust}</g>
+      <g id="${r}-clutter">${o.clutter.map(([x,y,a],i)=>`<g data-bc="${i}" transform="translate(${x} ${y})"><g transform="scale(1.4)">${a}</g></g>`).join('')}</g>`;
+  },
+  top(){return `<g id="${r}-roomba" opacity="0"><ellipse cx="0" cy="3" rx="16" ry="6" fill="#000" opacity=".25"/><circle r="15" fill="#2b2b36"/><circle r="10" fill="#3d3d4a"/><circle cx="0" cy="-6" r="2" fill="#3f9b4a"/><path d="M-14 -4 A15 15 0 0 1 14 -4" stroke="#8a93a6" stroke-width="2" fill="none"/></g>
+    <g id="${r}-duster" opacity="0"><rect x="-2" y="0" width="4" height="30" rx="2" fill="#8a5d34"/><ellipse cx="0" cy="-6" rx="13" ry="7" fill="#e89ab8"/><ellipse cx="0" cy="-10" rx="9" ry="4" fill="#f2b8cf"/></g>`},
+  paint(id,p,d){
+    const working=p>0&&p<1,m=motion(p),rm=reduceMotion(),k=id.slice(r.length+1);
+    const ring=document.getElementById('sr-'+id);if(ring)ring.setAttribute('stroke-dashoffset',(183*(1-p)).toFixed(1));
+    if(k==='tidy'){
+      const sel=`#${r}-clutter [data-bc]`,show=Math.ceil(d*o.clutter.length);
+      if(p>0)fly(sel,i=>o.clutter[i],i=>o.clutter[i].slice(3,5),p,30,.5);
+      document.querySelectorAll(sel).forEach((el,i)=>{if(i>=show)el.setAttribute('opacity',0)});
+    }
+    if(k==='couch'){
+      setT(r+'-stains',null,(d*(1-p)).toFixed(2));
+      const lift=rm?0:Math.sin(m*Math.PI)*14;
+      setT(r+'-seatc',`translate(0 ${(-lift).toFixed(1)})`);setT(r+'-backc',`translate(0 ${(-lift*.6).toFixed(1)})`);
+    }
+    if(k==='dust'){
+      setT(r+'-dust',null,(d*(1-p)).toFixed(2));
+      const [x,y]=along(o.dustPath,m);
+      setT(r+'-duster',`translate(${rm?o.spotDust.x:x.toFixed(1)} ${rm?o.spotDust.y-6:(y+Math.sin(m*40)*3).toFixed(1)})`,working?1:0);
+    }
+    if(k==='vac'){
+      setT(r+'-fuzz',null,(d*(1-p)).toFixed(2));
+      const [x,y]=along([[20,214],[340,214],[340,246],[24,246],[24,282],[300,290]],m);
+      setT(r+'-roomba',`translate(${rm?84:x.toFixed(1)} ${rm?274:y.toFixed(1)})`,working?1:0);
+    }
+  }
+});
+const CUP='<rect x="-4" y="-5" width="8" height="10" rx="2" fill="#e8433f"/><path d="M4 -2 q4 0 4 3 q0 3 -4 3" stroke="#e8433f" stroke-width="2" fill="none"/>';
+const REMOTE='<rect x="-3" y="-8" width="6" height="16" rx="2" fill="#2b2b36"/><circle cx="0" cy="-4" r="1.2" fill="#e8433f"/>';
+const BLANKET=c=>`<path d="M-14 -6 Q-4 -12 6 -6 Q14 -2 14 6 L-12 8 Q-16 2 -14 -6Z" fill="${c}"/><path d="M-10 0 h18" stroke="rgba(255,255,255,.4)" stroke-width="2"/>`;
+const CAR='<rect x="-9" y="-4" width="18" height="7" rx="3" fill="#5b9bd5"/><rect x="-5" y="-8" width="9" height="5" rx="2" fill="#9fdcff"/><circle cx="-5" cy="4" r="2.6" fill="#2b2b36"/><circle cx="5" cy="4" r="2.6" fill="#2b2b36"/>';
+SCENES.living=livingScene('living',{
+  wall:'#e6ddd0',spotDust:{x:312,y:150,ly:192},dustAt:[[276,350,150],[284,342,58]],dustPath:[[276,146],[350,146],[284,54],[342,54]],
+  decor:()=>`<rect x="282" y="58" width="62" height="40" rx="3" fill="#22232b" stroke="#3d3d4a" stroke-width="3"/><rect x="286" y="62" width="54" height="32" fill="#2b3a5e"/><path d="M292 88 l14 -16 l10 10 l8 -6 l12 12z" fill="#3a6ea5" opacity=".6"/>
+    <rect x="272" y="150" width="80" height="46" rx="3" fill="#7a5a3c"/><rect x="278" y="158" width="32" height="30" fill="#6b4f2a"/><rect x="314" y="158" width="32" height="30" fill="#6b4f2a"/>
+    <g transform="translate(26 176)"><rect x="-8" y="0" width="16" height="22" rx="3" fill="#c49a5a"/><path d="M0 0 q-14 -22 -4 -40 M0 0 q12 -20 6 -38 M0 0 q-2 -26 0 -46" stroke="#3f8f45" stroke-width="5" fill="none" stroke-linecap="round"/></g>`,
+  clutter:[[132,212,CUP,338,250],[176,212,REMOTE,338,250],[200,210,CUP.replace(/#e8433f/g,'#5b9bd5'),338,250],[240,124,BLANKET('#8e7cc3'),338,250],[230,262,CAR,338,250],[118,270,BRICK('#f2d14b'),338,250],[290,236,ART.sock('#f4f1e6'),338,250]]
+});
+SCENES.dining=livingScene('dining',{
+  wall:'#dfe3dc',spotDust:{x:316,y:110,ly:150},dustAt:[[284,350,70],[284,350,108],[284,350,146]],dustPath:[[284,66],[350,66],[284,104],[350,104],[284,142],[350,142]],
+  decor:()=>`<rect x="280" y="40" width="74" height="156" rx="3" fill="#7a5a3c"/>${[70,108,146].map(y=>`<rect x="284" y="${y}" width="66" height="4" fill="#5a3a22"/>`).join('')}
+    ${[[288,70,'#c0392b'],[296,70,'#3f9b4a'],[304,70,'#5b9bd5'],[288,108,'#e8c35a'],[296,108,'#8e7cc3'],[326,146,'#d9822b'],[334,146,'#3f9b4a']].map(([x,y,c])=>`<rect x="${x}" y="${y-22}" width="7" height="22" fill="${c}"/>`).join('')}
+    <circle cx="332" cy="98" r="9" fill="#cfe6f3"/><rect x="318" y="126" width="22" height="20" rx="2" fill="#f4f1e6"/>
+    <g transform="translate(22 196)"><rect x="-14" y="-6" width="28" height="6" rx="3" fill="#3d3d4a"/><rect x="-3" y="-70" width="6" height="64" fill="#8a93a6"/><g transform="translate(-16 -112) scale(1.2)">${ICONS.mvac}</g></g>
+    <g transform="translate(36 208)"><rect x="-14" y="-4" width="28" height="8" rx="3" fill="#3d3d4a"/><circle cx="0" cy="-4" r="2" fill="#3f9b4a"/></g>`,
+  clutter:[[130,212,CUP.replace(/#e8433f/g,'#3f9b4a'),338,250],[178,212,REMOTE,338,250],[96,124,BLANKET('#c98aa0'),338,250],[234,264,BRICK('#e8433f'),338,250],[202,282,CAR.replace(/#5b9bd5/g,'#e8433f'),338,250],[262,232,ART.shirt('#5b9bd5'),338,250]]
 });
 
 // ---------- Fairy guide ----------

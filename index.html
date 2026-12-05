@@ -110,6 +110,7 @@ h2{color:var(--gold);font-size:24px;margin:26px 0 10px}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:10;width:min(520px,calc(100% - 28px));background:var(--panel);border:2px solid var(--fairy);border-radius:14px;padding:14px;box-shadow:0 0 24px rgba(159,220,255,.35);display:grid;gap:10px}
 .talk p{margin:0}
+.cilist{margin:0;padding-left:20px;display:grid;gap:4px}
 .talkhead{display:flex;align-items:center;gap:8px;color:var(--fairy);font:700 15px var(--display)}
 .talkhead svg,.pmsg svg{width:26px;height:26px;flex:none;overflow:visible}
 .tblock{position:fixed;inset:0;z-index:6}
@@ -257,7 +258,7 @@ const bath=(r,toilet,sink,tub)=>{
 bath('mbath',[.85,.75],[.35,.88],[.3,.22]);
 bath('sbath',[.6,.5],[.85,.7],[.2,.68]);
 add('yard','mow','Hack the Grass','Mow the lawn',14,null,'Every two weeks, March through October.');
-add('yard','leaves','Leaf Storm','Blow the leaves off the porch',14,null,'About every two weeks in fall, or before company comes.');
+add('yard','leaves','Leaf Storm','Blow the leaves off the back deck',14,null,'About every two weeks in fall, or before company comes.');
 const taskById=Object.fromEntries(tasks.map(t=>[t.id,t]));
 
 let state={done:{},rupees:0};
@@ -337,7 +338,7 @@ const drawYard=()=>{
   document.getElementById('yard').innerHTML=
     `<rect x="70" y="160" width="850" height="1040" fill="${base}"/>`+
     `<g class="room" tabindex="0" role="button" aria-label="Yard" data-room="yard"><rect x="70" y="1048" width="850" height="152" fill="transparent"/><rect x="826" y="160" width="94" height="890" fill="transparent"/>${tufts}</g>`+
-    `<rect x="320" y="940" width="300" height="38" fill="#a89f91" stroke="#141414" stroke-width="4"/>`+
+    `<rect x="320" y="940" width="300" height="38" fill="#a0703f" stroke="#141414" stroke-width="4"/><path d="M322 953 h296 M322 966 h296" stroke="#7f5530" stroke-width="2"/>`+
     leaves+
     `<g pointer-events="none"><circle cx="760" cy="1105" r="62" fill="${s.name==='Winter'?'#6d7a3a':'#2c6f35'}"/><circle cx="735" cy="1085" r="40" fill="${s.name==='Winter'?'#87944f':'#3f9b4a'}"/><text class="label" x="200" y="1140">Yard</text></g>`;
 };
@@ -366,6 +367,8 @@ const render=()=>{drawYard();drawRooms();drawHud();drawLog();if(open)drawSheet()
 let open=null,undo={},gameMode=null;
 const center=id=>{if(id==='yard')return[200,1100];const r=byId[id];return[r.x+r.w/2,r.y+r.h/2+20]};
 const goTo=id=>{
+  if(!tut.on)hideTalk();
+  goTo.at=Date.now();
   const [x,y]=center(id);
   document.getElementById('hero').style.transform=`translate(${x}px,${y}px)`;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -535,7 +538,8 @@ const drawScene=()=>{
   sc.t={};
   ts.forEach(t=>sc.t[t.id]={p:0,done:!active(t),paint:p=>S.paint(t.id,p,dirt(t)),finish:()=>sceneDone(t.id)});
   const tidy=ts.find(t=>t.id.endsWith('-tidy'));
-  const msg=ts.every(t=>dirt(t)===0)?'Sparkling. Nice work, hero.':tidy&&dirt(tidy)>0?'Start with the clutter, then hold any glowing spot.':'Hold a glowing spot to clean it.';
+  const rb=roombaRoom(sc.room);
+  const msg=ts.every(t=>dirt(t)===0)?'Sparkling. Nice work, hero.':tidy&&dirt(tidy)>0?(rb?'Start with the clutter, then the Roomba can take the floor. It counts.':'Start with the clutter, then hold any glowing spot.'):rb?'The floor has been waiting a bit. Send the Roomba. It counts as vacuuming.':'Hold a glowing spot to clean it.';
   const spots=S.spots.map(sp=>{
     const t=taskById[sp.task],d=dirt(t),[,txt]=status(t),label=typeof sp.label==='function'?sp.label():sp.label;
     if(!active(t))return `<g aria-label="${esc(t.quest)}: ${esc(txt)}"><text x="${sp.x}" y="${sp.y+5}" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="14" fill="#cfd6e6" stroke="#0e1630" stroke-width="4" paint-order="stroke">${esc(sp.off||txt)}</text></g>`;
@@ -984,7 +988,7 @@ SCENES.play=tvScene('play',{
     ${MONITOR(120,82,56,34)}${MONITOR(184,78,64,40)}${MONITOR(256,82,56,34)}
     <rect x="96" y="124" width="240" height="12" rx="3" fill="#2b2b36"/><rect x="104" y="136" width="8" height="64" fill="#2b2b36"/><rect x="320" y="136" width="8" height="64" fill="#2b2b36"/>
     <rect x="190" y="118" width="52" height="6" rx="2" fill="#3d3d4a"/><ellipse cx="258" cy="121" rx="6" ry="3" fill="#3d3d4a"/>
-    <g transform="translate(216 168)"><rect x="-20" y="-40" width="40" height="44" rx="10" fill="#c0392b"/><rect x="-24" y="2" width="48" height="12" rx="5" fill="#2b2b36"/><rect x="-2" y="14" width="4" height="14" fill="#3d3d4a"/><path d="M-16 30 h32" stroke="#3d3d4a" stroke-width="4"/></g>
+    <g transform="translate(216 168)"><rect x="-17" y="-42" width="34" height="40" rx="9" fill="#1f1f26"/><rect x="-12" y="-37" width="24" height="28" rx="6" fill="#2c2c35"/><rect x="-3" y="-4" width="6" height="8" fill="#3d3d4a"/><rect x="-23" y="2" width="46" height="12" rx="5" fill="#1f1f26"/><path d="M-24 0 v8 M24 0 v8" stroke="#3d3d4a" stroke-width="4" stroke-linecap="round"/><rect x="-2.5" y="14" width="5" height="12" fill="#6b6f7a"/><path d="M0 27 L-20 31 M0 27 L20 31 M0 27 L-9 34 M0 27 L9 34" stroke="#2b2b36" stroke-width="4" stroke-linecap="round"/><circle cx="-20" cy="33" r="3" fill="#111"/><circle cx="20" cy="33" r="3" fill="#111"/><circle cx="-9" cy="36" r="3" fill="#111"/><circle cx="9" cy="36" r="3" fill="#111"/></g>
     <g transform="translate(40 260)"><rect x="-18" y="-16" width="36" height="26" rx="4" fill="#3f9b4a"/><rect x="-18" y="-16" width="36" height="6" rx="2" fill="#2f7a3a"/></g>`,
   clutter:[[100,250,BRICK('#e8433f'),40,252],[130,272,CAR,40,252],[160,244,BRICK('#5b9bd5'),40,252],[84,282,ART.duck(),40,252],[190,268,SHIP,40,252],[150,290,BRICK('#f2d14b'),40,252]]
 });
@@ -1020,18 +1024,27 @@ SCENES.hall2=tvScene('hall2',{wall:'#e6ddd0',floor:['wood','#b88a57','#a27646'],
   clutter:[[160,246,LBASKET,55,150],[206,238,BOX,55,150],[246,262,BIN('#e8433f'),55,150],[180,280,BIN('#f2d14b'),55,150],[232,286,BOX,55,150]]});
 
 // Yard: the porch gets leaves in fall (leaf blower), the lawn grows March to October (mower).
-const Y_LEAVES=(()=>{const g=rnd(4242);return Array.from({length:26},()=>[52+g()*268,120+g()*48,Math.floor(g()*4),g()*180])})();
+const Y_LEAVES=(()=>{const g=rnd(4242);return Array.from({length:26},()=>[44+g()*236,128+g()*40,Math.floor(g()*4),g()*180])})();
 const Y_TUFTS=[];{const g=rnd(55);for(let row=0;row<3;row++)for(let i=0;i<14;i++)Y_TUFTS.push([row,12+i*25+g()*12,198+row*34+g()*22])}
 SCENES.yard={
   spots:[{task:'yard-leaves',x:184,y:144,ly:184,label:'Leaves',off:'No leaves this season'},{task:'yard-mow',x:120,y:250,ly:290,label:'Mow',off:'Grass is sleeping'}],
   draw(){
     const s=season();
     const stripes=[0,1,2].map(row=>`<rect y="${190+row*36}" width="360" height="36" fill="${s.grow?(row%2?'#4a9a50':'#3f8f45'):(row%2?'#86904f':'#7d8a4a')}"/>`).join('');
-    return `<rect width="360" height="112" fill="#d8cfc0"/>${[16,32,48,64,80,96].map(y=>`<line x1="0" y1="${y}" x2="360" y2="${y}" stroke="#c4baa8"/>`).join('')}
-      <rect x="150" y="20" width="56" height="92" rx="2" fill="#5a4a6a"/><circle cx="196" cy="68" r="3" fill="#e8c35a"/><rect x="40" y="30" width="72" height="50" fill="#9fd3f0" stroke="#f4f1e6" stroke-width="5"/><rect x="244" y="30" width="72" height="50" fill="#9fd3f0" stroke="#f4f1e6" stroke-width="5"/>
+    // Back of the house: grey siding, dark green door, raised up on skirting, and a low wooden deck where the leaves land.
+    const planks=Array.from({length:7},(_,i)=>`<line x1="24" y1="${124+i*8}" x2="300" y2="${124+i*8}" stroke="#7f5530" stroke-width="1.5"/>`).join('');
+    const lattice=Array.from({length:12},(_,i)=>`<path d="M${300+i*8} 122 l-16 64 M${284+i*8} 122 l16 64" stroke="#7d858b" stroke-width="2"/>`).join('');
+    return `<rect width="360" height="122" fill="#8f979c"/>${[14,28,42,56,70,84,98,112].map(y=>`<line x1="0" y1="${y}" x2="360" y2="${y}" stroke="#7b8388"/>`).join('')}
+      <rect x="40" y="26" width="64" height="48" fill="#9fd3f0" stroke="#f4f1e6" stroke-width="5"/><line x1="72" y1="26" x2="72" y2="74" stroke="#f4f1e6" stroke-width="3"/>
+      <rect x="270" y="26" width="64" height="48" fill="#9fd3f0" stroke="#f4f1e6" stroke-width="5"/><line x1="302" y1="26" x2="302" y2="74" stroke="#f4f1e6" stroke-width="3"/>
+      <rect x="154" y="24" width="52" height="98" rx="2" fill="#4d4d4d"/><rect x="158" y="28" width="44" height="94" fill="#2f5a3a"/><rect x="164" y="36" width="32" height="30" rx="2" fill="#27492f"/><rect x="164" y="74" width="32" height="40" rx="2" fill="#27492f"/><circle cx="194" cy="76" r="3" fill="#e8c35a"/>
       <rect y="112" width="360" height="188" fill="${s.grow?'#3f8f45':'#7d8a4a'}"/>${stripes}
-      <rect x="40" y="112" width="290" height="62" fill="#a89f91" stroke="#8a8174" stroke-width="2"/><rect x="140" y="174" width="80" height="10" fill="#968d80"/><rect x="132" y="184" width="96" height="8" fill="#8a8174"/>
-      <g transform="translate(330 150)"><circle r="34" fill="${s.name==='Winter'?'#6d7a3a':'#2c6f35'}"/><circle cx="-14" cy="-12" r="20" fill="${s.name==='Winter'?'#87944f':'#3f9b4a'}"/><rect x="-5" y="24" width="10" height="20" fill="#7a5a3c"/></g>
+      <rect x="0" y="122" width="360" height="66" fill="#5d6469"/><g>${lattice}</g><rect x="0" y="122" width="360" height="4" fill="#4b5257"/>
+      <rect x="24" y="122" width="276" height="56" fill="#a0703f"/>${planks}
+      <rect x="20" y="176" width="284" height="9" fill="#6e4a2a"/>
+      ${[30,110,214,292].map(x=>`<rect x="${x}" y="185" width="8" height="10" fill="#5c3d22"/>`).join('')}
+      <rect x="128" y="185" width="64" height="7" fill="#8a6036"/><rect x="122" y="192" width="76" height="7" fill="#7a5530"/>
+      <g transform="translate(336 214)"><circle r="26" fill="${s.name==='Winter'?'#6d7a3a':'#2c6f35'}"/><circle cx="-10" cy="-9" r="15" fill="${s.name==='Winter'?'#87944f':'#3f9b4a'}"/><rect x="-4" y="18" width="8" height="16" fill="#7a5a3c"/></g>
       <g id="yard-tall">${Y_TUFTS.map(([row,x,y],i)=>`<path data-tf="${i}" d="M${x.toFixed(0)} ${y.toFixed(0)} l-3 -14 l3 6 l3 -14 l2 14z" fill="${s.grow?'#6fc07a':'#a3a865'}"/>`).join('')}</g>
       <g id="yard-leafpile">${Y_LEAVES.map(([x,y,c,r],i)=>`<g data-lf="${i}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><ellipse rx="7" ry="4" transform="rotate(${r.toFixed(0)})" fill="${['#d9822b','#c0392b','#e8c35a','#a0522d'][c]}"/></g>`).join('')}</g>`;
   },
@@ -1047,7 +1060,7 @@ SCENES.yard={
         if(i>=show){el.setAttribute('opacity',0);return}
         const t=rm?(p>=1?1:0):clamp01((bx-x+20)/60);
         el.setAttribute('transform',`translate(${(x+t*(400-x)).toFixed(1)} ${(y-Math.sin(t*Math.PI)*40-t*20).toFixed(1)})`);el.setAttribute('opacity',t>.95?0:1)});
-      setT('yard-blower',`translate(${rm?184:bx.toFixed(1)} 148)`,working?1:0);
+      setT('yard-blower',`translate(${rm?184:bx.toFixed(1)} 150)`,working?1:0);
     }
     if(id==='yard-mow'){
       const on=active(taskById[id]);
@@ -1086,6 +1099,34 @@ let tipAt=Math.floor(Math.random()*TIPS.length);
 const talk=(html,btns)=>{const el=document.getElementById('talk');el.innerHTML=`<div class="talkhead">${miniFairy}Sani</div>${html}<div class="btns">${btns}</div>`;el.hidden=false};
 const hideTalk=()=>{document.getElementById('talk').hidden=true};
 const showTip=next=>{if(next)tipAt=(tipAt+1)%TIPS.length;talk(`<p>${esc(TIPS[tipAt])}</p>`,'<button class="btn ghost" data-tipnext>Another tip</button><button class="btn ghost" data-guide>Cleaning guide</button><button class="btn" data-tipclose>Thanks!</button>')};
+// ---------- Gentle check-ins ----------
+// Once a day when the game opens (or comes back from the background), Sani says hi and suggests a few things.
+// After 4+ days away she just welcomes him back and suggests one small thing. Never counts, never guilt.
+// Rooms where the Roomba does the vacuuming. Its reminder shows once a floor has waited 2+ days past due.
+const ROOMBA_ROOMS=['mbed','sbed','living','dining','play','office','hall1','hall2'];
+const roombaRoom=room=>{if(!ROOMBA_ROOMS.includes(room))return false;const t=taskById[room+'-vac'];return!!t&&dirt(t)>0&&daysLeft(t)<-2};
+const roomName=id=>id==='yard'?'Yard':byId[id].name;
+const dueOrder=()=>tasks.filter(t=>active(t)&&dirt(t)>0).sort((a,b)=>daysLeft(a)-daysLeft(b)||dirt(b)-dirt(a));
+const checkIn=()=>{
+  const now=Date.now(),last=state.lastVisit,away=last?(now-last)/DAY:0,today=new Date().toDateString();
+  const fresh=state.lastCheckin!==today||away>=4;
+  state.lastVisit=now;
+  if(!fresh){save();return}
+  state.lastCheckin=today;save();
+  const h=new Date().getHours(),hi=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const due=dueOrder(),later='<button class="btn ghost" data-tipclose>Later</button>';
+  if(!due.length)return talk(`<p>${hi}, hero! The whole house is sparkling. Go enjoy it.</p>`,'<button class="btn" data-tipclose>Yay!</button>');
+  const go=t=>`<button class="btn" data-goto="${t.room}">Go to the ${esc(roomName(t.room))}</button>`;
+  if(away>=4){
+    const quick=due.find(t=>t.id==='kitchen-dishes')||due.find(t=>t.id.endsWith('-tidy'))||due[0];
+    return talk(`<p>Welcome back, hero! I missed you. No rush at all.</p><p>Want to start with one small thing? ${esc(quick.quest)} in the ${esc(roomName(quick.room))}.</p>`,later+go(quick));
+  }
+  const rooms=[];due.forEach(t=>{if(rooms.length<3&&!rooms.some(x=>x.room===t.room))rooms.push(t)});
+  const rb=ROOMBA_ROOMS.find(roombaRoom);
+  const lines=rooms.map(t=>`<li>${esc(t.quest)} in the ${esc(roomName(t.room))}</li>`).join('');
+  talk(`<p>${hi}, hero! A few spots would love some attention today:</p><ul class="cilist">${lines}</ul><p>Pick any one. Every little bit counts.</p>${rb?`<p>Psst. The Roomba could take care of the floor in the ${esc(roomName(rb))} while you do something else. It counts.</p>`:''}`,later+go(rooms[0]));
+};
+const maybeCheckIn=()=>{if(!state.tutorialDone||tut.on||gameMode||open||Date.now()-(goTo.at||0)<2000||!document.getElementById('itemget').hidden)return;checkIn()};
 const fairyMenu=()=>talk('<p>Hey, hero! What do you need?</p>','<button class="btn ghost" data-tipclose>Nothing, thanks</button><button class="btn ghost" data-tipnext>A tip</button><button class="btn" data-guide>Cleaning guide</button>');
 
 // ---------- Sani's cleaning guide ----------
@@ -1174,7 +1215,7 @@ const startTut=()=>{
 };
 const tutNext=()=>{tut.i++;showStep()};
 const endTut=()=>{
-  tut={on:false};state.tutorialDone=true;save();
+  tut={on:false};state.tutorialDone=true;state.lastVisit=Date.now();state.lastCheckin=new Date().toDateString();save();
   clearSpots();hideTalk();
   const block=document.getElementById('tblock');block.hidden=true;block.classList.remove('dim');
   document.getElementById('fairy').classList.remove('lift');
@@ -1286,6 +1327,7 @@ document.addEventListener('click',e=>{
   if(q('[data-guide]'))return openGuide();
   if(q('[data-tipnext]'))return showTip(true);
   if(q('[data-tipclose]'))return hideTalk();
+  if(el=q('[data-goto]')){hideTalk();return goTo(el.dataset.goto)}
   if(q('[data-bag]'))return openBag(false);
   if(q('[data-replay]'))return startTut();
   if(el=q('[data-done]'))return complete(el.dataset.done);
@@ -1319,7 +1361,8 @@ const weather=async()=>{
   }catch(e){}
 };
 
-const start=()=>{render();weather();setInterval(render,60000);if(!state.tutorialDone)startTut()};
+const start=()=>{render();weather();setInterval(render,60000);if(!state.tutorialDone)startTut();else setTimeout(maybeCheckIn,600)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render();maybeCheckIn()}else if(state.tutorialDone){state.lastVisit=Date.now();save()}});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 </script>

@@ -28,7 +28,7 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - +5 rupees per task. A +20 bonus (red rupee, +25 total) only when the *whole house* becomes sparkling at the same time. Rooms still sparkle on the map but give no bonus. Undo takes back the bonus too.
 - Hearts (10, with halves) and a percentage show how clean the whole house is.
 - Quest log under the map shows the 8 grimiest tasks.
-- Seasons: grass grows March through October (mow every 14 days); leaves pile on the porch October through January (blow every 14 days). Out of season, those tasks show as resting.
+- Seasons: grass grows March through October (mow every 14 days); leaves pile on the back deck October through January (blow every 14 days). Out of season, those tasks show as resting.
 - Real weather pill and rain drawn on the map when it's raining.
 - "Start fresh" button wipes all progress after a second tap.
 - Reduced motion already turns off the twinkle and the hero walk.
@@ -94,10 +94,10 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - Note: scene code that uses shared art (`ART`, `BRICK`, `CUP`...) has to come after those are defined, or the page fails to load. Keep new scenes just above the Fairy guide section.
 - **Living Room** has a pothos on a plant stand (owner's request). **Den** walls are a darker blue (#2f4a6b).
 - **Game Room, Office, halls: done** with `tvScene(room, layout)` (Tidy + Vacuum, the Roomba).
-  - Game Room (his office): slate wall, carpet, long desk with a big screen and three monitors, red desk chair. Kids' toys go into a green toy bin.
+  - Game Room (his office): slate wall, carpet, long desk with a big screen and three monitors, a black rolling office chair. His timers stay the same as other rooms (he just keeps it cleaner). Kids' toys go into a green toy bin.
   - Office (hers): dark brown wall (#5a4030), desk under a window, craft corner with yarn shelves and a craft table. Craft clutter goes into a clear supply bin.
   - Halls: closet and room doors, a picture. Boxes, bins and laundry baskets go into the hall closet.
-- **Yard: done.** House front, porch, lawn, tree. Leaves (leaf blower, October to January) blow off the porch. Mow (March to October) drives in rows and the tall grass disappears behind the mower. Out of season, a spot shows "Grass is sleeping" or "No leaves this season" and can't be held.
+- **Yard: done.** The back of the house: grey siding, dark green door, the house raised up on skirting, no porch. A low wooden back deck is where the leaves land (owner's description). The map's old concrete porch strip is now drawn as a wooden deck. Leaves (leaf blower, October to January) blow off the deck. Mow (March to October) drives in rows and the tall grass disappears behind the mower. Out of season, a spot shows "Grass is sleeping" or "No leaves this season" and can't be held.
 - **Every room is now a close-up.** The old list sheet (`drawSheet`) is still in the code as a fallback for any room without a scene. Leave it.
 - Shared art is defined before the scenes that use it. If you add a constant with a common name, check it isn't already declared (there was a `BASKET` clash; the hall one is `LBASKET`).
 - The owner's floors are tile, not real wood, so the Tri-Force is fine for mopping.
@@ -110,6 +110,8 @@ Decisions:
 - Each room close-up replaces that room's list pop-up, like the laundry room. Rooms not yet converted keep the list until their turn.
 - Dishwasher alternates load and unload. Either one counts as the daily dishwasher chore. The Dishwasher Dungeon dish game goes away.
 - No "make the bed" task. The bed looks unmade when the bedding wash is due and made when it's done.
+- **Gentle check-ins: done.** `checkIn()` / `maybeCheckIn()`. Once a day when the game opens or comes back from the background, Sani says hi (good morning/afternoon/evening), lists up to 3 rooms that would love attention (most waiting first), and offers "Go to the ___" or "Later." After 4+ days away she only welcomes him back and suggests one small thing (dishwasher first, then any tidy). Nothing due means "The whole house is sparkling." Never counts or overdue numbers. Stays quiet during the tutorial, while a room or item screen is open, or if he's already walking to a room. State adds `lastVisit` (ms) and `lastCheckin` (date string); old saves just get a check-in on next open. Finishing the tutorial counts as that day's hello. Her bubble closes when he enters a room.
+- **Roomba reminder: done.** `ROOMBA_ROOMS` (rooms where the Roomba vacuums). Once a room's vacuum is 2+ days past due (or never done), the check-in adds one "Psst" line naming the room that's waited longest, and that room's close-up message mentions sending the Roomba.
 - Possible later idea, not built: grime creeps back slower (visually only, due dates unchanged) while a room is tidy.
 
 

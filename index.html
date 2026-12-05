@@ -236,7 +236,7 @@ const dust=r=>add(r,'dust','Dust Sweep','Dust every surface',7,ring[1],'Use the 
 const rugs=r=>add(r,'rugs','Rug Rumble','Deep vacuum the rugs by hand (not the Roomba)',7,ring[4]);
 const couch=r=>add(r,'couch','Cushion Crusade','Wash the couch cushion covers',90,ring[3]);
 const bed=r=>add(r,'bed','Fresh Linens','Wash the bedding',30,ring[2]);
-['mbed','sbed','office','living','dining'].forEach(r=>{vac(r);dust(r);rugs(r)});
+['mbed','sbed','office','living','dining'].forEach(r=>{vac(r);dust(r);if(r!=='mbed')rugs(r)}); // no rug in the Royal Chambers
 ['play'].forEach(r=>{vac(r);dust(r)});
 ['living','dining','play'].forEach(couch);
 ['mbed','sbed'].forEach(bed);
@@ -646,6 +646,57 @@ SCENES.kitchen={
   onDone(id){if(id==='kitchen-dishes'){prevDw={dw:state.dw,at:state.dwAt};state.dw=dwFull()?'empty':'full';state.dwAt=Date.now()}}
 };
 
+// Royal Chambers: king bed in dark green bedding, a nightstand on each side, a wide green chair in the corner where clothes pile up. No rug.
+const MB_CLUTTER=[
+  [58,118,()=>dish('cup',0,0,.32),370,150],[74,121,()=>dish('plate',0,0,.34),370,150],[278,117,()=>dish('glass',0,0,.32),370,150],[292,121,()=>dish('bowl',0,0,.3),370,150],
+  [318,176,()=>ART.shirt('#8e7cc3'),26,246],[336,170,()=>ART.towel('#d9d9d9'),26,246],[346,184,()=>ART.shirt('#3d3d4a'),26,246],[326,192,()=>ART.sock('#f4f1e6'),26,246],[300,226,()=>ART.sock('#5b9bd5'),26,246]];
+SCENES.mbed={
+  spots:[{task:'mbed-tidy',x:326,y:186,ly:232,label:'Tidy'},{task:'mbed-bed',x:172,y:156,ly:200,label:'Bedding'},
+    {task:'mbed-dust',x:64,y:126,ly:170,label:'Dust'},{task:'mbed-vac',x:150,y:262,ly:298,label:'Vacuum'}],
+  draw(){
+    const g=rnd(31);
+    const planks=[214,234,254,274,294].map(y=>`<line x1="0" y1="${y}" x2="360" y2="${y}" stroke="#a27646" stroke-width="2"/>`).join('')+Array.from({length:12},(_,i)=>`<line x1="${(i*41+(i%2)*20)%360}" y1="${214+(i%5)*20}" x2="${(i*41+(i%2)*20)%360}" y2="${234+(i%5)*20}" stroke="#a27646" stroke-width="2"/>`).join('');
+    const fuzz=[[30,212],[96,214],[250,214],[300,244],[200,282],[60,288],[120,232],[340,290]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="5" fill="#a7a7ad"/><circle cx="4" cy="-2" r="3.5" fill="#bdbdc3"/><circle cx="-3" cy="2" r="3" fill="#94949a"/></g>`).join('');
+    const dust=Array.from({length:16},(_,i)=>{const spots=[[40,86,108],[256,302,108],[96,250,42]][i%3];return `<circle cx="${(spots[0]+g()*(spots[1]-spots[0])).toFixed(0)}" cy="${spots[2]-1-g()*2}" r="${(1.8+g()*2.4).toFixed(1)}" fill="#9a9a9a"/>`}).join('');
+    const nightstand=x=>`<rect x="${x}" y="110" width="50" height="62" rx="3" fill="#8a6a4a"/><rect x="${x+4}" y="128" width="42" height="18" rx="2" fill="#7a5a3c"/><circle cx="${x+25}" cy="137" r="2" fill="#e8c35a"/>
+      <path d="M${x+14} 86 h22 l5 18 h-32z" fill="#f4ead2"/><rect x="${x+23}" y="104" width="4" height="6" fill="#b5a98f"/>`;
+    return `<rect width="360" height="200" fill="#e6ddd0"/><rect y="200" width="360" height="100" fill="#b88a57"/>${planks}
+      <g id="mbed-fuzz">${fuzz}</g>
+      <rect x="94" y="44" width="158" height="76" rx="10" fill="#6b5a4a"/><rect x="102" y="52" width="142" height="60" rx="6" fill="#7d6a58"/>
+      ${nightstand(36)}${nightstand(260)}
+      <g id="mbed-made"><rect x="96" y="106" width="154" height="20" rx="6" fill="#fffaf0"/><rect x="104" y="98" width="64" height="20" rx="7" fill="#fff"/><rect x="178" y="98" width="64" height="20" rx="7" fill="#fff"/>
+        <rect x="88" y="120" width="170" height="86" rx="8" fill="#2f5d46"/><rect x="88" y="120" width="170" height="14" rx="6" fill="#3f7a5a"/><path d="M96 160 h154" stroke="#3f7a5a" stroke-width="2"/></g>
+      <g id="mbed-unmade"><rect x="96" y="106" width="154" height="20" rx="6" fill="#fffaf0"/><rect x="100" y="96" width="62" height="20" rx="7" fill="#fff" transform="rotate(-10 131 106)"/><rect x="190" y="104" width="60" height="18" rx="7" fill="#fff" transform="rotate(16 220 113)"/>
+        <path d="M88 150 Q110 128 140 140 Q170 156 196 132 Q226 118 258 140 L262 214 Q230 200 206 212 Q170 204 146 214 Q112 202 88 208Z" fill="#2f5d46"/><path d="M110 168 Q140 150 170 172 M190 150 Q216 140 240 160" stroke="#3f7a5a" stroke-width="3" fill="none"/></g>
+      <g transform="translate(330 196)"><rect x="-34" y="-30" width="68" height="40" rx="12" fill="#5f8f5a"/><rect x="-40" y="-14" width="14" height="40" rx="7" fill="#4f7f4a"/><rect x="26" y="-14" width="14" height="40" rx="7" fill="#4f7f4a"/><rect x="-28" y="-4" width="56" height="26" rx="8" fill="#6fa06a"/><rect x="-30" y="22" width="5" height="10" fill="#3d3d4a"/><rect x="25" y="22" width="5" height="10" fill="#3d3d4a"/></g>
+      <g transform="translate(26 254)"><path d="M-16 -16 h32 l-4 30 h-24z" fill="#c49a5a" stroke="#8a6a3a" stroke-width="2"/><path d="M-14 -6 h28 M-13 4 h26" stroke="#8a6a3a" stroke-width="2"/></g>
+      <g id="mbed-dust">${dust}</g>
+      <g id="mbed-clutter">${MB_CLUTTER.map(([x,y,a],i)=>`<g data-bc="${i}" transform="translate(${x} ${y})"><g transform="scale(1.4)">${a()}</g></g>`).join('')}</g>`;
+  },
+  top(){return `<g id="mbed-roomba" opacity="0"><ellipse cx="0" cy="3" rx="16" ry="6" fill="#000" opacity=".25"/><circle r="15" fill="#2b2b36"/><circle r="10" fill="#3d3d4a"/><circle cx="0" cy="-6" r="2" fill="#3f9b4a"/><path d="M-14 -4 A15 15 0 0 1 14 -4" stroke="#8a93a6" stroke-width="2" fill="none"/></g>
+    <g id="mbed-duster" opacity="0"><rect x="-2" y="0" width="4" height="30" rx="2" fill="#8a5d34"/><ellipse cx="0" cy="-6" rx="13" ry="7" fill="#e89ab8"/><ellipse cx="0" cy="-10" rx="9" ry="4" fill="#f2b8cf"/></g>`},
+  paint(id,p,d){
+    const working=p>0&&p<1,m=motion(p),rm=reduceMotion();
+    const ring=document.getElementById('sr-'+id);if(ring)ring.setAttribute('stroke-dashoffset',(183*(1-p)).toFixed(1));
+    if(id==='mbed-tidy'){
+      const sel='#mbed-clutter [data-bc]',show=Math.ceil(d*MB_CLUTTER.length);
+      if(p>0)fly(sel,i=>MB_CLUTTER[i],i=>MB_CLUTTER[i].slice(3,5),p,30,.5);
+      document.querySelectorAll(sel).forEach((el,i)=>{if(i>=show)el.setAttribute('opacity',0)});
+    }
+    if(id==='mbed-bed'){const u=d*(1-m);setT('mbed-unmade',null,u>.02?Math.min(1,u*1.6).toFixed(2):0)}
+    if(id==='mbed-dust'){
+      setT('mbed-dust',null,(d*(1-p)).toFixed(2));
+      const [x,y]=along([[40,100],[86,100],[100,36],[246,36],[256,100],[302,100]],m);
+      setT('mbed-duster',`translate(${rm?64:x.toFixed(1)} ${rm?100:(y+Math.sin(m*40)*3).toFixed(1)})`,working?1:0);
+    }
+    if(id==='mbed-vac'){
+      setT('mbed-fuzz',null,(d*(1-p)).toFixed(2));
+      const [x,y]=along([[20,222],[290,222],[290,252],[30,252],[30,284],[340,288]],m);
+      setT('mbed-roomba',`translate(${rm?150:x.toFixed(1)} ${rm?262:y.toFixed(1)})`,working?1:0);
+    }
+  }
+};
+
 // Prince's Room: bunk bed, bricks everywhere, a space-adventure theme (original art, no real characters).
 const BRICK=c=>`<rect x="-7" y="-4" width="14" height="8" rx="1" fill="${c}" stroke="rgba(0,0,0,.3)"/><rect x="-5" y="-7" width="3.5" height="3" rx=".8" fill="${c}" stroke="rgba(0,0,0,.3)"/><rect x="1.5" y="-7" width="3.5" height="3" rx=".8" fill="${c}" stroke="rgba(0,0,0,.3)"/>`;
 const SHIP='<path d="M-12 2 L10 -2 L14 0 L10 2 Z" fill="#c8ccd6" stroke="#6c7480"/><path d="M-4 0 L-10 -8 L-6 -8 L2 -1Z M-4 1 L-10 9 L-6 9 L2 2Z" fill="#9aa3b2" stroke="#6c7480"/><circle cx="6" cy="0" r="1.6" fill="#5bb3e0"/>';
@@ -693,7 +744,7 @@ SCENES.sbed={
       if(p>0)fly(sel,i=>SB_CLUTTER[i],()=>SB_BIN,p,30,.55);
       document.querySelectorAll(sel).forEach((el,i)=>{if(i>=show)el.setAttribute('opacity',0)});
     }
-    if(id==='sbed-bed'){const u=d*(1-m);setT('sbed-unmade',null,u.toFixed(2));setT('sbed-made',null,(1-u).toFixed(2))}
+    if(id==='sbed-bed'){const u=d*(1-m);setT('sbed-unmade',null,u>.02?Math.min(1,u*1.6).toFixed(2):0)}
     if(id==='sbed-dust'){
       setT('sbed-dust',null,(d*(1-p)).toFixed(2));
       const row=m<.5?0:1,f=row?(m-.5)*2:m*2,x=row?344-88*f:256+88*f;

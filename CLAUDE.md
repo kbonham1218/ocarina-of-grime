@@ -81,7 +81,9 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - Tools live in `top()` inside a `pointer-events="none"` group so they never block a hold.
 - **Prince's Room: done.** Navy starry wall and a space theme (original art only, no real Star Wars characters or ships, since that's someone else's IP). White bunk bed (blue top blanket, green bottom), dresser with brick builds, blue rug. Tidy = bricks, toy ship and glowing toy sword fly into a red bin. Bedding = bunks crossfade from rumpled to made. Dust = Fairy Duster on the dresser. Rug = Master Vac. Vacuum = the Roomba does a lap of the floor (the Roomba counts for vacuuming).
 - Timers are easy to change any time; the owner tunes them as we go.
-- Still to convert: Royal Chambers, then the other rooms.
+- **Royal Chambers: done.** No rug in this room, so it has no rug task (owner's call). King bed with dark green bedding and a wood headboard, a nightstand with a lamp on each side, a wide green chair in the corner. Tidy = dishes on the nightstands (off to the kitchen) and the clothes pile on the chair (to the hamper). Bedding = rumpled blanket fades over a made bed. Dust = Fairy Duster across the nightstands and headboard. Vacuum = the Roomba.
+- Bed crossfade: the made bed is always drawn solid and only the rumpled layer fades, so it never looks see-through.
+- Still to convert: Game Room, Living Room, Dining Room, Office, the two halls, and the yard.
 - The owner's floors are tile, not real wood, so the Tri-Force is fine for mopping.
 - The original strategy guide (bathroom deep clean, item names like Deku Wipes, Bowl Potion, Kokiri Rags, the Tri-Force, the owl's rules) is the source for the cleaning guide. Its real product names are in `GUIDE`.
 

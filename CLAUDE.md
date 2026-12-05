@@ -30,7 +30,6 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - Quest log under the map shows the 8 grimiest tasks.
 - Seasons: grass grows March through October (mow every 14 days); leaves pile on the porch October through January (blow every 14 days). Out of season, those tasks show as resting.
 - Real weather pill and rain drawn on the map when it's raining.
-- One mini game so far: **Dishwasher Dungeon**. Tap each dish in the sink to load it, then "Run it" completes the task.
 - "Start fresh" button wipes all progress after a second tap.
 - Reduced motion already turns off the twinkle and the hero walk.
 
@@ -71,7 +70,14 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - **Inventory items:** rag, spray bottle, sponge, duster, starter vacuum, Master Vac (locked until the tutorial), mop, leaf blower. No plunger.
 - Build priority: the item moment (done), laundry (done), inventory plus tutorial plus fairy tips (done), then the room interactions and animations (vacuum and wipe first, dishwasher as a hold, replacing the dish game). The fairy guide is next after those. The Roomba helper and mowing are later.
 
-## Next big step: room makeovers (owner's ideas)
+## Room close-ups (in progress)
+
+- Engine: `SCENES[roomId] = {spots, draw(), top(), paint(taskId, p, dirt), onDone(taskId)}`. `openScene(room)` replaces the list pop-up for any room in `SCENES` (see `goTo`). Each spot is `{task, x, y, ly, label}` in a 360x300 viewBox. Mess is drawn per task and scaled by that task's `dirt` (more clutter or dishes appear as it gets grimier). Hold a spot to clean (paint animates it), quick tap shows status and Undo in `#sinfo`. Tools go in `top()` so they draw above the rings. `motion(p)` gives no movement under reduced motion.
+- **Kitchen: done.** Tidy (clutter flies into cabinets), Wipe (rag over spills), Load/Unload (dishwasher alternates using `state.dw` = 'empty' or 'full' and `state.dwAt`; light shows Running for 3 hours, then Clean), Sweep (broom over crumbs). The old Dishwasher Dungeon dish game is removed; `dishArt` is kept for drawing dishes.
+- Still to convert: bathrooms, Royal Chambers, Prince's Room, then the other rooms.
+- The original strategy guide (bathroom deep clean, item names like Deku Wipes, Bowl Potion, Kokiri Rags, the Tri-Force, the owl's rules) is the source for the cleaning guide. Its real product names are in `GUIDE`.
+
+## Room makeover ideas from the owner
 
 Decisions:
 - Every main room has a Tidy task, listed first and done first in the close-up, but it never locks other chores (he can still do a quick vacuum).

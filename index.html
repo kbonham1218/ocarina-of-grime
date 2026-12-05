@@ -68,13 +68,6 @@ h2{color:var(--gold);font-size:24px;margin:26px 0 10px}
 .game{position:fixed;inset:0;z-index:7;background:rgba(6,10,28,.92);display:grid;place-items:center;padding:16px}
 .gbox{width:min(560px,100%);background:var(--panel);border:3px solid var(--gold);border-radius:16px;padding:16px;display:grid;gap:12px}
 .gbox p{margin:0;color:var(--muted)}
-.zones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.zone{border-radius:12px;padding:10px;min-height:150px;display:flex;flex-wrap:wrap;gap:6px;align-content:start}
-.zone h3{width:100%;font-size:15px;color:var(--gold)}
-.sink{background:#2b3a5e}.dw{background:#3b3f4a;border:2px dashed #8a93a6}
-.dish{width:60px;height:60px;border-radius:10px;border:0;background:#1b2a5c;cursor:pointer;padding:4px}
-.dw .dish{background:#5a6170;cursor:default}
-.dish svg{width:100%;height:100%}
 .itemget{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:rgba(6,10,28,.93);cursor:pointer}
 .ibox{display:grid;justify-items:center;gap:6px;text-align:center}
 .ibox svg{width:min(260px,68vw);height:auto;overflow:visible}
@@ -140,6 +133,9 @@ h2{color:var(--gold);font-size:24px;margin:26px 0 10px}
 .guide dt{font-weight:700}
 .guide dd{margin:0 0 8px;color:var(--muted)}
 .tbd{font-style:italic;opacity:.75}
+.sinfo{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-size:15px}
+.sinfo p{margin:0}
+.sinfo small{color:var(--fairy)}
 footer{margin-top:26px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 @media(prefers-reduced-motion:reduce){.twinkle{animation:none}#hero{transition:none}.itemget *{animation:none!important}.fairy,.wing,.pulse{animation:none!important}}
 </style>
@@ -246,7 +242,7 @@ const bed=r=>add(r,'bed','Fresh Linens','Wash the bedding',30,ring[2]);
 ['mbed','sbed'].forEach(bed);
 ['hall1','hall2'].forEach(vac);
 add('laundry','load','Spin Cycle Shrine','Wash a load of laundry',2,[.5,.55],'Pick a load, then hold to toss it in.');
-add('kitchen','dishes','Dishwasher Dungeon','Load the dishwasher',1,[.5,.5],'Tap to play: load every dish, then run it.');
+add('kitchen','dishes','Dishwasher Dungeon','Load or unload the dishwasher',1,[.5,.5],'It takes turns: load it one time, unload it the next. Either one counts.');
 add('kitchen','counters','Counter Clear','Wipe down the counters',3,[.82,.4]);
 add('kitchen','sweep','Crumb Patrol','Sweep the floor',3,[.35,.72]);
 const bath=(r,toilet,sink,tub)=>{
@@ -277,7 +273,7 @@ const status=t=>{
   const d=daysLeft(t);
   if(d===-Infinity)return['due','Never cleared'];
   if(d<=-1)return['due','Overdue '+Math.floor(-d)+(Math.floor(-d)===1?' day':' days')];
-  if(d<1)return['due','Due today'];
+  if(d<1)return dirt(t)>0?['due','Due today']:['ok','Sparkling · due again tomorrow'];
   const n=Math.ceil(d);return[dirt(t)>0?'soon':'ok',(dirt(t)>0?'Getting grimy · ':'Sparkling · ')+'due in '+n+(n===1?' day':' days')];
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -362,7 +358,7 @@ const drawLog=()=>{
   }).join('');
 };
 
-const render=()=>{drawYard();drawRooms();drawHud();drawLog();if(open)drawSheet();if(gameMode==='laundry'&&lx.phase==='pick')drawLaundry()};
+const render=()=>{drawYard();drawRooms();drawHud();drawLog();if(open)drawSheet();if(gameMode==='laundry'&&lx.phase==='pick')drawLaundry();if(gameMode==='scene'&&!hold.down)drawScene()};
 
 let open=null,undo={},gameMode=null;
 const center=id=>{if(id==='yard')return[200,1100];const r=byId[id];return[r.x+r.w/2,r.y+r.h/2+20]};
@@ -370,7 +366,7 @@ const goTo=id=>{
   const [x,y]=center(id);
   document.getElementById('hero').style.transform=`translate(${x}px,${y}px)`;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(()=>{if(id==='laundry'){undo={};return openLaundry()}open=id;undo={};drawSheet()},reduce?0:650);
+  setTimeout(()=>{if(id==='laundry'){undo={};return openLaundry()}if(SCENES[id]){undo={};return openScene(id)}open=id;undo={};drawSheet()},reduce?0:650);
 };
 const drawSheet=()=>{
   const el=document.getElementById('sheet'),r=open==='yard'?{name:'Yard'}:byId[open];
@@ -380,7 +376,7 @@ const drawSheet=()=>{
     `<div class="shead"><div><h2 style="margin:0">${esc(r.name)}</h2><p>${ts.every(t=>dirt(t)===0)?'Sparkling. Nice work, hero.':'Clear a quest to wipe away its grime.'}</p></div><button class="x" data-close aria-label="Close">×</button></div>`+
     ts.map(t=>{
       const [c,txt]=status(t),on=active(t);
-      const act=t.id==='kitchen-dishes'?`<button class="btn" data-play>Play</button>`:`<button class="btn" data-done="${t.id}" ${on?'':'disabled'}>Done</button>`;
+      const act=`<button class="btn" data-done="${t.id}" ${on?'':'disabled'}>Done</button>`;
       const un=undo[t.id]!==undefined?`<button class="btn ghost" data-undo="${t.id}">Undo</button>`:'';
       return `<div class="task"><div><h3>${esc(t.quest)}</h3><p>${esc(t.what)}</p><p class="st ${c}">${esc(txt)}</p></div><div class="btns">${un}${act}</div>${t.note?`<div class="note">${esc(t.note)}</div>`:''}</div>`;
     }).join('');
@@ -428,10 +424,11 @@ const itemGet=(kind,title,sub,cb)=>{
 const revert=id=>{
   if(undo[id]===null)delete state.done[id];else state.done[id]=undo[id];
   if(id==='laundry-load'){if(prevLoad)state.lastLoad=prevLoad;else delete state.lastLoad}
+  if(id==='kitchen-dishes'&&prevDw){state.dw=prevDw.dw;state.dwAt=prevDw.at}
   state.rupees=Math.max(0,state.rupees-5-(bonus[id]||0));delete undo[id];delete bonus[id];save();render();
 };
 
-// Dishwasher Dungeon
+// Dish drawings (used in the kitchen)
 const dishArt={
   plate:'<circle cx="25" cy="25" r="20" fill="#f4f1e6"/><circle cx="25" cy="25" r="12" fill="#e2dccb"/><circle cx="20" cy="20" r="3" fill="#a0522d"/>',
   bowl:'<path d="M6 20 h38 q-3 22 -19 22 q-16 0 -19 -22z" fill="#5b9bd5"/><ellipse cx="25" cy="20" rx="19" ry="5" fill="#7fb3e0"/><circle cx="30" cy="20" r="2.5" fill="#d9822b"/>',
@@ -440,21 +437,6 @@ const dishArt={
   fork:'<rect x="23" y="20" width="4" height="26" rx="2" fill="#c8ccd6"/><path d="M17 6 v14 h16 v-14" stroke="#c8ccd6" stroke-width="3" fill="none"/>',
   pan:'<circle cx="20" cy="26" r="15" fill="#3d3d4a"/><rect x="33" y="23" width="15" height="6" rx="3" fill="#2b2b36"/><circle cx="16" cy="22" r="3" fill="#8a6a3a"/>'
 };
-let dishes=[];
-const drawGame=()=>{
-  const g=document.getElementById('game');
-  const inSink=dishes.filter(d=>!d.in),inDw=dishes.filter(d=>d.in);
-  g.innerHTML=`<div class="gbox"><div class="shead"><div><h2 style="margin:0">Dishwasher Dungeon</h2><p>Tap each dish to load it into the rack.</p></div><button class="x" data-gclose aria-label="Close">×</button></div>
-  <div class="zones"><div class="zone sink"><h3>Sink</h3>${inSink.map(d=>`<button class="dish" data-dish="${d.k}" aria-label="Load ${d.type}"><svg viewBox="0 0 50 50">${dishArt[d.type]}</svg></button>`).join('')||'<p>Empty!</p>'}</div>
-  <div class="zone dw"><h3>Dishwasher</h3>${inDw.map(d=>`<span class="dish"><svg viewBox="0 0 50 50">${dishArt[d.type]}</svg></span>`).join('')}</div></div>
-  <button class="btn" data-run ${inSink.length?'disabled':''}>${inSink.length?inSink.length+' left to load':'Run it'}</button></div>`;
-};
-const play=()=>{
-  const types=Object.keys(dishArt);
-  dishes=Array.from({length:8},(_,i)=>({k:i,type:types[(i*5+3)%types.length],in:false}));
-  gameMode='dishes';document.getElementById('game').hidden=false;drawGame();
-};
-
 // Laundry: pick a load, then tap and hold to toss it in the washer.
 // Washer settings come from the owner. Don't change them without asking.
 const LOADS={
@@ -517,9 +499,9 @@ const holdTick=now=>{
   if(t.p>=1){holdEnd();t.done=true;return t.finish()}
   requestAnimationFrame(holdTick);
 };
-const holdStart=(t,el)=>{if(!t||t.done||hold.down)return;hold.t=t;hold.el=el;hold.down=true;hold.last=performance.now();el?.classList.add('down');requestAnimationFrame(holdTick)};
-const holdEnd=()=>{hold.down=false;hold.el?.classList.remove('down')};
-const holdTarget=el=>el.matches('[data-hold]')?(lx.phase==='hold'?lx.target:null):el.matches('[data-pspot]')?prac.t[el.dataset.pspot]:null;
+const holdStart=(t,el)=>{if(!t||t.done||hold.down)return;hold.t=t;hold.el=el;hold.down=true;hold.last=hold.t0=performance.now();el?.classList.add('down');requestAnimationFrame(holdTick)};
+const holdEnd=()=>{const was=hold.down;hold.down=false;hold.el?.classList.remove('down');if(was&&hold.el?.dataset.sspot&&!hold.t.done&&performance.now()-hold.t0<300)spotInfo(hold.el.dataset.sspot)};
+const holdTarget=el=>el.matches('[data-hold]')?(lx.phase==='hold'?lx.target:null):el.matches('[data-pspot]')?prac.t[el.dataset.pspot]:el.matches('[data-sspot]')?sc.t[el.dataset.sspot]:null;
 const laundryDone=()=>{
   lx.phase='done';
   const txt=document.getElementById('holdtxt');if(txt)txt.textContent='Loaded!';
@@ -530,12 +512,139 @@ const laundryDone=()=>{
     complete('laundry-load');
   },reduceMotion()?0:450);
 };
-const HOLDABLE='[data-hold],[data-pspot]';
+const HOLDABLE='[data-hold],[data-pspot],[data-sspot]';
 document.addEventListener('pointerdown',e=>{const el=e.target.closest(HOLDABLE);if(el){e.preventDefault();holdStart(holdTarget(el),el)}});
 ['pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,holdEnd));
 document.addEventListener('contextmenu',e=>{if(e.target.closest(HOLDABLE))e.preventDefault()});
 document.addEventListener('keydown',e=>{const el=e.target.closest?.(HOLDABLE);if(el&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)holdStart(holdTarget(el),el)}});
 document.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')holdEnd()});
+
+// ---------- Room close-ups ----------
+// Each room is a picture. Every task has a mess drawn in it and a glowing spot.
+// Hold a spot to clean it. A quick tap shows when it's due (and Undo).
+const SCENES={};
+let sc={room:null,t:{},info:null},prevDw=null;
+const star4=(x,y,sz)=>`<path d="M${x} ${y-sz} L${x+sz*.25} ${y-sz*.25} L${x+sz} ${y} L${x+sz*.25} ${y+sz*.25} L${x} ${y+sz} L${x-sz*.25} ${y+sz*.25} L${x-sz} ${y} L${x-sz*.25} ${y-sz*.25}Z" fill="#fffbe6" class="twinkle"/>`;
+const dish=(type,x,y,s=.42)=>`<g transform="translate(${x} ${y}) scale(${s}) translate(-25 -25)">${dishArt[type]}</g>`;
+const openScene=room=>{sc={room,t:{},info:null};gameMode='scene';document.getElementById('game').hidden=false;drawScene()};
+const drawScene=()=>{
+  const S=SCENES[sc.room],r=byId[sc.room],ts=roomTasks(sc.room);
+  sc.t={};
+  ts.forEach(t=>sc.t[t.id]={p:0,done:false,paint:p=>S.paint(t.id,p,dirt(t)),finish:()=>sceneDone(t.id)});
+  const tidy=ts.find(t=>t.id.endsWith('-tidy'));
+  const msg=ts.every(t=>dirt(t)===0)?'Sparkling. Nice work, hero.':tidy&&dirt(tidy)>0?'Start with the clutter, then hold any glowing spot.':'Hold a glowing spot to clean it.';
+  const spots=S.spots.map(sp=>{
+    const t=taskById[sp.task],d=dirt(t),[,txt]=status(t),label=typeof sp.label==='function'?sp.label():sp.label;
+    const glow=d>0
+      ?`<circle class="pulse" cx="${sp.x}" cy="${sp.y}" r="22" fill="rgba(159,220,255,.08)" stroke="#9fdcff" stroke-width="3"/><circle cx="${sp.x}" cy="${sp.y}" r="29" fill="none" stroke="rgba(14,22,48,.4)" stroke-width="5"/>`
+      :`${star4(sp.x-14,sp.y-6,7)}${star4(sp.x+13,sp.y+5,5)}${star4(sp.x+1,sp.y-17,4)}`;
+    return `<g data-sspot="${sp.task}" tabindex="0" role="button" aria-label="${esc(t.quest)}: ${esc(txt)}. Hold to clean, tap for details.">
+      <circle cx="${sp.x}" cy="${sp.y}" r="36" fill="transparent"/>${glow}
+      <circle class="pring" id="sr-${sp.task}" cx="${sp.x}" cy="${sp.y}" r="29" fill="none" stroke="#e8c35a" stroke-width="5" stroke-linecap="round" stroke-dasharray="183" stroke-dashoffset="183" transform="rotate(-90 ${sp.x} ${sp.y})"/>
+      <text x="${sp.x}" y="${sp.ly}" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="14" fill="${d>0?'#fff':'#cfe9c9'}" stroke="#0e1630" stroke-width="4" paint-order="stroke">${esc(label)}</text></g>`;
+  }).join('');
+  document.getElementById('game').innerHTML=`<div class="gbox"><div class="shead"><div><h2 style="margin:0">${esc(r.name)}</h2><p class="pmsg">${miniFairy}<span>${esc(msg)}</span></p></div><button class="x" data-gclose aria-label="Close">×</button></div>
+  <svg class="pscene" viewBox="0 0 360 300" aria-label="${esc(r.name)} close-up">${S.draw()}${spots}${S.top?S.top():''}</svg>
+  <div class="sinfo" id="sinfo"></div></div>`;
+  ts.forEach(t=>S.paint(t.id,0,dirt(t)));
+  if(sc.info)spotInfo(sc.info);else document.getElementById('sinfo').innerHTML='<p>Tap a spot to see when it\'s due.</p>';
+};
+const spotInfo=id=>{
+  sc.info=id;const t=taskById[id],[c,txt]=status(t),el=document.getElementById('sinfo');if(!el)return;
+  const un=undo[id]!==undefined?`<button class="btn ghost" data-undo="${id}">Undo</button>`:'';
+  el.innerHTML=`<div><b>${esc(t.quest)}</b> · ${esc(t.what)}<br><span class="st ${c}">${esc(txt)}</span>${t.note?`<br><small>${esc(t.note)}</small>`:''}</div>${un}`;
+};
+const sceneDone=id=>{
+  if(SCENES[sc.room].onDone)SCENES[sc.room].onDone(id);
+  sc.info=id;
+  setTimeout(()=>complete(id),reduceMotion()?0:350);
+};
+// Animation helpers: m is how far along the motion is (no motion with reduced motion on).
+const motion=p=>reduceMotion()?(p>=1?1:0):p;
+const setT=(id,tf,op)=>{const el=document.getElementById(id);if(!el)return;if(tf!=null)el.setAttribute('transform',tf);if(op!=null)el.setAttribute('opacity',op)};
+const fly=(sel,from,to,p,arc=30,stagger=.5)=>{
+  const els=document.querySelectorAll(sel),n=els.length,m=motion(p);
+  els.forEach((el,i)=>{const [x0,y0]=from(i),[x1,y1]=to(i),t=ease(clamp01((m-i/Math.max(n,1)*stagger)/(1-stagger)));
+    el.setAttribute('transform',`translate(${(x0+(x1-x0)*t).toFixed(1)} ${(y0+(y1-y0)*t-Math.sin(Math.PI*t)*arc).toFixed(1)}) scale(${(1-.4*t).toFixed(2)})`);
+    el.setAttribute('opacity',t>.94?0:1)});
+};
+
+// Kitchen
+const K_CLUTTER=[[300,94,'<rect x="-7" y="-12" width="14" height="22" fill="#d9822b"/><rect x="-5" y="-8" width="10" height="7" fill="#fff3b0"/>'],
+  [319,101,'<rect x="-5" y="-6" width="10" height="11" rx="2" fill="#5b9bd5"/><path d="M5 -3 q5 0 5 4 q0 4 -5 4" stroke="#5b9bd5" stroke-width="2.5" fill="none"/>'],
+  [340,105,'<rect x="-10" y="-3" width="20" height="5" fill="#f4f1e6" stroke="#b4b4b4"/><rect x="-8" y="-6" width="18" height="4" fill="#fff" stroke="#b4b4b4" transform="rotate(-8)"/>'],
+  [96,100,'<rect x="-3" y="-11" width="7" height="19" rx="3" fill="#9fdcff" opacity=".9"/><rect x="-2" y="-14" width="5" height="4" fill="#3f9b4a"/>'],
+  [138,104,'<circle cx="-3" cy="0" r="4" fill="none" stroke="#c8ccd6" stroke-width="2"/><rect x="0" y="-1" width="9" height="2.5" fill="#c8ccd6"/>'],
+  [352,98,'<rect x="-5" y="-9" width="10" height="16" rx="2" fill="#8e7cc3"/>']];
+const K_SINK=[['plate',172,100],['bowl',186,103],['plate',199,98],['cup',208,104],['glass',164,104],['pan',192,95]];
+const K_RACK=i=>[236+(i%3)*18,148+Math.floor(i/3)*22];
+const K_SPILLS=[[100,114,14,5],[128,116,9,4],[242,114,13,5],[272,116,15,5],[60,114,8,3]];
+const dwFull=()=>state.dw==='full';
+SCENES.kitchen={
+  spots:[{task:'kitchen-tidy',x:320,y:92,ly:140,label:'Tidy'},{task:'kitchen-counters',x:112,y:112,ly:153,label:'Wipe'},
+         {task:'kitchen-dishes',x:258,y:168,ly:226,label:()=>dwFull()?'Unload':'Load'},{task:'kitchen-sweep',x:120,y:256,ly:292,label:'Sweep'}],
+  draw(){
+    const g=rnd(11),running=dwFull()&&Date.now()-(state.dwAt||0)<3*36e5;
+    const crumbs=Array.from({length:26},()=>`<circle cx="${(20+g()*320).toFixed(0)}" cy="${(222+g()*72).toFixed(0)}" r="${(2.2+g()*3).toFixed(1)}" fill="${g()<.5?'#8a6a3a':'#5d4527'}"/>`).join('')+'<ellipse cx="210" cy="250" rx="16" ry="6" fill="#c9a66b" opacity=".7"/><ellipse cx="300" cy="275" rx="11" ry="4" fill="#a0522d" opacity=".5"/>';
+    const tiles=Array.from({length:21},(_,i)=>`<line x1="${i*18}" y1="62" x2="${i*18}" y2="108" stroke="#c3c8d1"/>`).join('')+'<line x1="0" y1="80" x2="360" y2="80" stroke="#c3c8d1"/><line x1="0" y1="96" x2="360" y2="96" stroke="#c3c8d1"/>';
+    const floor=Array.from({length:10},(_,i)=>Array.from({length:3},(_,j)=>(i+j)%2?`<rect x="${i*36}" y="${214+j*29}" width="36" height="29" fill="#ddd7cb"/>`:'').join('')).join('');
+    return `<rect width="360" height="112" fill="#e9e4da"/><rect y="62" width="360" height="46" fill="#d9dde4"/>${tiles}
+    <rect x="6" y="6" width="140" height="52" rx="3" fill="#8a6a4a"/><rect x="12" y="11" width="62" height="42" fill="#7a5a3c"/><rect x="78" y="11" width="62" height="42" fill="#7a5a3c"/>
+    <rect x="156" y="8" width="58" height="48" fill="#9fd3f0" stroke="#fff" stroke-width="4"/><line x1="185" y1="8" x2="185" y2="56" stroke="#fff" stroke-width="3"/>
+    <rect x="224" y="6" width="130" height="52" rx="3" fill="#8a6a4a"/><rect x="230" y="11" width="56" height="42" fill="#7a5a3c"/><rect x="292" y="11" width="56" height="42" fill="#7a5a3c"/>
+    <rect y="214" width="360" height="86" fill="#e8e4dc"/>${floor}
+    <rect y="122" width="360" height="92" fill="#8a6a4a"/><rect x="90" y="128" width="56" height="80" fill="#7a5a3c"/><rect x="154" y="128" width="62" height="80" fill="#7a5a3c"/><rect x="296" y="128" width="58" height="80" fill="#7a5a3c"/>
+    <rect x="12" y="124" width="68" height="88" fill="#3d3d4a"/><rect x="20" y="148" width="52" height="34" rx="3" fill="#22232b"/>${[24,38,52,66].map(x=>`<circle cx="${x}" cy="134" r="3.5" fill="#8a93a6"/>`).join('')}
+    <rect y="106" width="360" height="16" fill="#cfc6b8" stroke="#a89f91"/><rect x="10" y="104" width="70" height="4" fill="#2b2b36"/>
+    <rect x="154" y="107" width="62" height="9" rx="3" fill="#8a93a6"/><path d="M185 107 V86 Q185 80 192 80 H198" stroke="#b8c1cf" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g id="k-dwclosed"><rect x="226" y="124" width="64" height="88" fill="#c9d0da" stroke="#8a93a6" stroke-width="2"/><rect x="232" y="130" width="52" height="4" rx="2" fill="#6c7480"/>
+      <circle cx="280" cy="142" r="3" fill="${dwFull()?(running?'#e8c35a':'#3f9b4a'):'#8a93a6'}"/><text x="274" y="145" text-anchor="end" font-size="8" fill="#3d3d4a" font-family="system-ui">${dwFull()?(running?'Running':'Clean'):''}</text></g>
+    <g id="k-dwopen" opacity="0"><rect x="226" y="124" width="64" height="76" fill="#3b3f4a"/>${[150,172,194].map(y=>`<line x1="230" y1="${y}" x2="286" y2="${y}" stroke="#8a93a6" stroke-width="2"/>`).join('')}<path d="M222 200 h72 l4 14 h-80z" fill="#c9d0da" stroke="#8a93a6" stroke-width="2"/></g>
+    <g id="k-spills">${K_SPILLS.map(([x,y,rx,ry],i)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${['#a0522d','#c0392b','#d9a441','#8a6a3a','#a0522d'][i]}" opacity=".8"/>`).join('')}</g>
+    <g id="k-crumbs">${crumbs}</g>
+    <g id="k-sink">${K_SINK.map(([ty,x,y],i)=>`<g data-sd="${i}" transform="translate(${x} ${y})">${dish(ty,0,0,.6)}</g>`).join('')}</g>
+    <g id="k-rack">${K_SINK.map(([ty],i)=>`<g data-rd="${i}" transform="translate(${K_RACK(i)[0]} ${K_RACK(i)[1]})" opacity="0">${dish(ty,0,0,.44)}</g>`).join('')}</g>
+    <g id="k-clutter">${K_CLUTTER.map(([x,y,a],i)=>`<g data-kc="${i}" transform="translate(${x} ${y})"><g transform="translate(0 -4) scale(1.5)">${a}</g></g>`).join('')}</g>
+  `},
+  top(){return `<g id="k-rag" opacity="0"><g transform="scale(1.4)"><path d="M-12 -5 Q0 -9 12 -5 L10 5 Q0 8 -10 5Z" fill="#7fb3e0" stroke="#5b8fc0" stroke-width="1.5"/><path d="M-8 -1 Q0 -4 8 -1" stroke="#5b8fc0" stroke-width="1.5" fill="none"/></g></g>
+    <g id="k-broom" opacity="0"><rect x="-2" y="-46" width="4" height="40" fill="#a8743f" transform="rotate(20)"/><path d="M-14 -6 h20 l4 12 h-28z" fill="#e8c35a" transform="rotate(20)"/></g>`;
+  },
+  paint(id,p,d){
+    const working=p>0&&p<1,m=motion(p);
+    const ring=document.getElementById('sr-'+id);if(ring)ring.setAttribute('stroke-dashoffset',(183*(1-p)).toFixed(1));
+    if(id==='kitchen-tidy'){
+      const show=Math.ceil(d*K_CLUTTER.length);
+      document.querySelectorAll('#k-clutter [data-kc]').forEach((el,i)=>{if(i>=show)el.setAttribute('opacity',0)});
+      if(p>0)fly(`#k-clutter [data-kc]`,i=>K_CLUTTER[i],i=>i<3?[300,30]:[60,30],p,26);
+      document.querySelectorAll('#k-clutter [data-kc]').forEach((el,i)=>{if(i>=show)el.setAttribute('opacity',0)});
+    }
+    if(id==='kitchen-counters'){
+      setT('k-spills',null,(d*(1-p)).toFixed(2));
+      const seg=m*2,x=seg<1?90+50*Math.abs(Math.sin(seg*Math.PI*2.5)):228+50*Math.abs(Math.sin((seg-1)*Math.PI*2.5));
+      setT('k-rag',`translate(${reduceMotion()?112:x.toFixed(1)} 112)`,working?1:0);
+    }
+    if(id==='kitchen-sweep'){
+      setT('k-crumbs',null,(d*(1-p)).toFixed(2));
+      const seg=Math.min(m*3,2.999),row=Math.floor(seg),f=seg-row,x=row%2?330-300*f:30+300*f;
+      setT('k-broom',`translate(${reduceMotion()?120:x.toFixed(1)} ${reduceMotion()?260:232+row*24})`,working?1:0);
+    }
+    if(id==='kitchen-dishes'){
+      const full=dwFull(),open=working;
+      setT('k-dwopen',null,open?1:0);setT('k-dwclosed',null,open?0:1);
+      const sinkShow=full?0:Math.max(1,Math.ceil(d*K_SINK.length))*(d>0?1:0);
+      if(!full){
+        if(p>0)fly('#k-sink [data-sd]',i=>K_SINK[i].slice(1),K_RACK,p,24,.45);
+        document.querySelectorAll('#k-sink [data-sd]').forEach((el,i)=>{if(i>=sinkShow)el.setAttribute('opacity',0)});
+        document.querySelectorAll('#k-rack [data-rd]').forEach(el=>el.setAttribute('opacity',0));
+      }else{
+        document.querySelectorAll('#k-sink [data-sd]').forEach(el=>el.setAttribute('opacity',0));
+        if(working)fly('#k-rack [data-rd]',K_RACK,i=>[258+(i%2)*40,30],p,20,.45);
+        else document.querySelectorAll('#k-rack [data-rd]').forEach(el=>el.setAttribute('opacity',0));
+      }
+    }
+  },
+  onDone(id){if(id==='kitchen-dishes'){prevDw={dw:state.dw,at:state.dwAt};state.dw=dwFull()?'empty':'full';state.dwAt=Date.now()}}
+};
 
 // ---------- Fairy guide ----------
 // Tips come from the owner. Keep them kind and short.
@@ -562,15 +671,26 @@ const TBD=null;
 const GUIDE=[
   ['Kitchen',[['Counters',TBD],['Stovetop',TBD],['Sink',TBD],['Floor',TBD]]],
   ['Bathrooms',[
-    ['Toilet','Toilet bowl cleaner, under the sink in each bathroom. Bowl cleaner first. Scrub, flush, then wipe the lid, seat and rim.'],
-    ['Sink and counters',TBD],['Tub and shower',TBD],['Mirror',TBD],
-    ['Floor','Vacuum the tile for hair and dust. Never where there might be pee. Remember the owl.']]],
+    ['Toilet','Bowl Potion (Lysol Power toilet bowl gel) inside the bowl only. Let it sit a minute, scrub with the Deku Stick (toilet brush), flush. Then a Deku Wipe (Clorox wipe) on the lid, the seat, under the seat and the top of the bowl.'],
+    ['Sink and counters','Weekly: a Deku Wipe (Clorox wipe). Deep clean: soak the drain, faucet and knobs with cleaner, scrub with the Zora Brush (bristle brush), and wipe the gunk up with a paper towel.'],
+    ['Tub and shower','The Tri-Force or Easy Mode Elixir (Clorox Clean-Up). Get it on everything, let it sit, scrub, rinse. Spin Attack Scrubber (spinner brush) for the tub. Zora Brush for drains and the shower threshold.'],
+    ['Glass shower door','Tri-Force or Clorox Clean-Up, front and back. Extra credit: Happy Mask Sponge (Scrub Daddy and paste) on the inside.'],
+    ['After a shower (our chamber)','Spray Bombchu Foam (Kaboom Shower Guard) on the wet walls and walk away. No wiping.'],
+    ['Mirror and chrome','Lens of Truth (Windex) sprayed on a paper towel.'],
+    ['Floor','Vacuum the tile for hair and dust first. Never where there might be pee. Remember the owl. Deep clean: mop with the Tri-Force.'],
+    ['Anything gross','A paper towel, then straight to the trash. Never a rag.'],
+    ['Rags','A fresh rag for every new surface. The toilet rag never touches the counter.']]],
   ['Floors and rugs',[['Everyday vacuuming','The Roomba counts.'],['Rugs','Deep vacuum by hand. The Roomba doesn\'t count for rugs.'],['Wood floors',TBD],['Tile floors',TBD]]],
   ['Dusting',[['Furniture and shelves',TBD]]],
   ['Laundry',[['Towels & bedding','LOADS:towels'],['Clothes','LOADS:clothes']]],
-  ['Special mixes',[['Triforce Elixir','1 teaspoon of Tide and 1/3 cup of bleach in a gallon of warm water. Never mix any other cleaners.'],['What the Elixir is for',TBD]]],
+  ['Special mixes',[
+    ['The Tri-Force','1 teaspoon of Tide powder and 1/3 cup of bleach in a gallon of warm water, in the mop bucket. Nothing else goes in. Gloves on.'],
+    ['What the Tri-Force is for','The tub, the shower walls and glass door, the outside of the toilet, and mopping the bathroom floor.'],
+    ['Easy Mode Elixir','Clorox Clean-Up Original. Spray, let it sit, wipe. It works, it\'s just not the princess\'s favorite smell.'],
+    ['Never mix','Bleach only goes with water and Tide. Never mix any other cleaners.']]],
   ['Where things live',[
     ['Toilet bowl cleaner','Under the sink in each bathroom.'],
+    ['Toilet brush','By each toilet.'],
     ['Supply caddy and rags','The laundry room.'],
     ['Mop, vacuums and carpet cleaners','The den closet.'],
     ['Dyson and Roomba','The den.']]]
@@ -747,11 +867,8 @@ document.addEventListener('click',e=>{
   if(q('[data-replay]'))return startTut();
   if(el=q('[data-done]'))return complete(el.dataset.done);
   if(el=q('[data-undo]'))return revert(el.dataset.undo);
-  if(q('[data-play]'))return play();
   if(el=q('[data-load]')){lx={pick:el.dataset.load,phase:'hold',target:{p:0,done:false,paint:p=>paintLoad(p),finish:laundryDone}};return drawLaundry()}
   if(q('[data-lback]')){lx={pick:null,phase:'pick'};return drawLaundry()}
-  if(el=q('[data-dish]')){dishes[+el.dataset.dish].in=true;return drawGame()}
-  if(q('[data-run]')){document.getElementById('game').hidden=true;return complete('kitchen-dishes')}
   if(q('[data-gclose]'))return closeGame();
   if(q('[data-close]')){open=null;document.getElementById('sheet').hidden=true;return}
   if(el=q('[data-room]'))return goTo(el.dataset.room);

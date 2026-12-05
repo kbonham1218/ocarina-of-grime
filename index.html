@@ -232,7 +232,7 @@ const ring=[[.28,.34],[.72,.34],[.28,.72],[.72,.72],[.5,.53]];
 const tidy=(r,spot)=>add(r,'tidy','Clear the Clutter','Tidy up: put away dishes, clothes and toys',2,spot,'Do this first so the floors are clear for cleaning.');
 [['mbed',[.5,.2]],['sbed',[.5,.2]],['play',[.5,.2]],['living',[.2,.25]],['dining',[.5,.2]],['office',[.5,.2]],['kitchen',[.3,.3]],['mbath',[.65,.4]],['sbath',[.6,.2]]].forEach(([r,spot])=>tidy(r,spot));
 const vac=r=>add(r,'vac','Banish the Dust Bunnies','Vacuum the whole floor',7,ring[0],'Running the Roomba counts.');
-const dust=r=>add(r,'dust','Dust Sweep','Dust every surface',7,ring[1]);
+const dust=r=>add(r,'dust','Dust Sweep','Dust every surface',7,ring[1],'Use the Fairy Duster (Swiffer duster).');
 const rugs=r=>add(r,'rugs','Rug Rumble','Deep vacuum the rugs by hand (not the Roomba)',7,ring[4]);
 const couch=r=>add(r,'couch','Cushion Crusade','Wash the couch cushion covers',90,ring[3]);
 const bed=r=>add(r,'bed','Fresh Linens','Wash the bedding',30,ring[2]);
@@ -243,7 +243,7 @@ const bed=r=>add(r,'bed','Fresh Linens','Wash the bedding',30,ring[2]);
 ['hall1','hall2'].forEach(vac);
 add('laundry','load','Spin Cycle Shrine','Wash a load of laundry',2,[.5,.55],'Pick a load, then hold to toss it in.');
 add('kitchen','dishes','Dishwasher Dungeon','Load or unload the dishwasher',1,[.5,.5],'It takes turns: load it one time, unload it the next. Either one counts.');
-add('kitchen','counters','Counter Clear','Wipe down the counters',3,[.82,.4]);
+add('kitchen','counters','Counter Clear','Wipe down the counters',3,[.82,.4],'Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.');
 add('kitchen','sweep','Crumb Patrol','Sweep the floor',3,[.35,.72]);
 const bath=(r,toilet,sink,tub)=>{
   add(r,'toilet','Crappendorf','Weekly wipe: toilet inside and out',7,toilet,'Bowl Potion first. Scrub, flush, then wipe lid, seat and rim.');
@@ -587,13 +587,13 @@ SCENES.kitchen={
     const g=rnd(11),running=dwFull()&&Date.now()-(state.dwAt||0)<3*36e5;
     const crumbs=Array.from({length:26},()=>`<circle cx="${(20+g()*320).toFixed(0)}" cy="${(222+g()*72).toFixed(0)}" r="${(2.2+g()*3).toFixed(1)}" fill="${g()<.5?'#8a6a3a':'#5d4527'}"/>`).join('')+'<ellipse cx="210" cy="250" rx="16" ry="6" fill="#c9a66b" opacity=".7"/><ellipse cx="300" cy="275" rx="11" ry="4" fill="#a0522d" opacity=".5"/>';
     const tiles=Array.from({length:21},(_,i)=>`<line x1="${i*18}" y1="62" x2="${i*18}" y2="108" stroke="#c3c8d1"/>`).join('')+'<line x1="0" y1="80" x2="360" y2="80" stroke="#c3c8d1"/><line x1="0" y1="96" x2="360" y2="96" stroke="#c3c8d1"/>';
-    const floor=Array.from({length:10},(_,i)=>Array.from({length:3},(_,j)=>(i+j)%2?`<rect x="${i*36}" y="${214+j*29}" width="36" height="29" fill="#ddd7cb"/>`:'').join('')).join('');
+    const floor=Array.from({length:10},(_,i)=>Array.from({length:3},(_,j)=>(i+j)%2?`<rect x="${i*36}" y="${214+j*29}" width="36" height="29" fill="#b4c3d3"/>`:'').join('')).join('');
     return `<rect width="360" height="112" fill="#e9e4da"/><rect y="62" width="360" height="46" fill="#d9dde4"/>${tiles}
-    <rect x="6" y="6" width="140" height="52" rx="3" fill="#8a6a4a"/><rect x="12" y="11" width="62" height="42" fill="#7a5a3c"/><rect x="78" y="11" width="62" height="42" fill="#7a5a3c"/>
+    <rect x="6" y="6" width="140" height="52" rx="3" fill="#9fb3c8"/><rect x="12" y="11" width="62" height="42" fill="#8ea3b9"/><rect x="78" y="11" width="62" height="42" fill="#8ea3b9"/>
     <rect x="156" y="8" width="58" height="48" fill="#9fd3f0" stroke="#fff" stroke-width="4"/><line x1="185" y1="8" x2="185" y2="56" stroke="#fff" stroke-width="3"/>
-    <rect x="224" y="6" width="130" height="52" rx="3" fill="#8a6a4a"/><rect x="230" y="11" width="56" height="42" fill="#7a5a3c"/><rect x="292" y="11" width="56" height="42" fill="#7a5a3c"/>
+    <rect x="224" y="6" width="130" height="52" rx="3" fill="#9fb3c8"/><rect x="230" y="11" width="56" height="42" fill="#8ea3b9"/><rect x="292" y="11" width="56" height="42" fill="#8ea3b9"/>
     <rect y="214" width="360" height="86" fill="#e8e4dc"/>${floor}
-    <rect y="122" width="360" height="92" fill="#8a6a4a"/><rect x="90" y="128" width="56" height="80" fill="#7a5a3c"/><rect x="154" y="128" width="62" height="80" fill="#7a5a3c"/><rect x="296" y="128" width="58" height="80" fill="#7a5a3c"/>
+    <rect y="122" width="360" height="92" fill="#9fb3c8"/><rect x="90" y="128" width="56" height="80" fill="#8ea3b9"/><rect x="154" y="128" width="62" height="80" fill="#8ea3b9"/><rect x="296" y="128" width="58" height="80" fill="#8ea3b9"/>
     <rect x="12" y="124" width="68" height="88" fill="#3d3d4a"/><rect x="20" y="148" width="52" height="34" rx="3" fill="#22232b"/>${[24,38,52,66].map(x=>`<circle cx="${x}" cy="134" r="3.5" fill="#8a93a6"/>`).join('')}
     <rect y="106" width="360" height="16" fill="#cfc6b8" stroke="#a89f91"/><rect x="10" y="104" width="70" height="4" fill="#2b2b36"/>
     <rect x="154" y="107" width="62" height="9" rx="3" fill="#8a93a6"/><path d="M185 107 V86 Q185 80 192 80 H198" stroke="#b8c1cf" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -649,8 +649,17 @@ SCENES.kitchen={
 // ---------- Fairy guide ----------
 // Tips come from the owner. Keep them kind and short.
 const TIPS=[
-  'Never mix cleaners. The only exception is the Triforce Elixir: 1 teaspoon of Tide and 1/3 cup of bleach in a gallon of warm water.',
+  'Never mix cleaners. The only exception is the Tri-Force: 1 teaspoon of Tide and 1/3 cup of bleach in a gallon of warm water.',
   'Using something strong? Crack a window and turn on the fan.',
+  'Kaepora Scrubora says: flush the Bowl Potion first. Scrub and flush it away before anything else touches the toilet.',
+  'Kaepora Scrubora says: let the air in. Open the window if you can. The door and the vent fan open at the very minimum.',
+  'Kaepora Scrubora says: Goron Gauntlets on before you touch the Tri-Force water.',
+  'Kaepora Scrubora says: one rag per surface. A rag that has touched the toilet never touches the counter.',
+  'Kaepora Scrubora says: the Master Vac fears pee. Never vacuum anywhere that might have pee. Wipe those spots instead.',
+  'Kaepora Scrubora says: in the bathroom, vacuum before you wipe. Otherwise dust and hair turn into a paste that sticks to everything.',
+  'Kaepora Scrubora says: gross things get a Sheikah Scroll. Paper towel, then straight to the trash, never a rag.',
+  'Kaepora Scrubora says: clean things don\'t sit on dirty bottoms. Wipe the bottom of each thing as you put it back.',
+  'Kaepora Scrubora says: the princess has a sensitive nose. The Tri-Force is the spell that doesn\'t give her a headache.',
   'Dust first, then vacuum, so anything that falls gets picked up.',
   'Toilet bowl cleaner lives under the sink in each bathroom.',
   'The supply caddy and the rags are in the laundry room.',
@@ -669,7 +678,7 @@ const fairyMenu=()=>talk('<p>Hey, hero! What do you need?</p>','<button class="b
 // What to use where. TBD entries are waiting on the owner. Don't fill them in by guessing.
 const TBD=null;
 const GUIDE=[
-  ['Kitchen',[['Counters',TBD],['Stovetop',TBD],['Sink',TBD],['Floor',TBD]]],
+  ['Kitchen',[['Counters','Clementine Charm (Mrs. Meyer\'s Clementine spray) and a rag.'],['Stovetop',TBD],['Sink',TBD],['Floor','Sweep. To mop, use the Tri-Force.']]],
   ['Bathrooms',[
     ['Toilet','Bowl Potion (Lysol Power toilet bowl gel) inside the bowl only. Let it sit a minute, scrub with the Deku Stick (toilet brush), flush. Then a Deku Wipe (Clorox wipe) on the lid, the seat, under the seat and the top of the bowl.'],
     ['Sink and counters','Weekly: a Deku Wipe (Clorox wipe). Deep clean: soak the drain, faucet and knobs with cleaner, scrub with the Zora Brush (bristle brush), and wipe the gunk up with a paper towel.'],
@@ -680,12 +689,12 @@ const GUIDE=[
     ['Floor','Vacuum the tile for hair and dust first. Never where there might be pee. Remember the owl. Deep clean: mop with the Tri-Force.'],
     ['Anything gross','A paper towel, then straight to the trash. Never a rag.'],
     ['Rags','A fresh rag for every new surface. The toilet rag never touches the counter.']]],
-  ['Floors and rugs',[['Everyday vacuuming','The Roomba counts.'],['Rugs','Deep vacuum by hand. The Roomba doesn\'t count for rugs.'],['Wood floors',TBD],['Tile floors',TBD]]],
-  ['Dusting',[['Furniture and shelves',TBD]]],
+  ['Floors and rugs',[['Everyday vacuuming','The Roomba counts.'],['Rugs','Deep vacuum by hand. The Roomba doesn\'t count for rugs.'],['Mopping','The Tri-Force (see Special mixes) in the mop bucket.']]],
+  ['Dusting',[['Furniture and shelves','The Fairy Duster (Swiffer duster). Dust before you vacuum so anything that falls gets picked up.']]],
   ['Laundry',[['Towels & bedding','LOADS:towels'],['Clothes','LOADS:clothes']]],
   ['Special mixes',[
     ['The Tri-Force','1 teaspoon of Tide powder and 1/3 cup of bleach in a gallon of warm water, in the mop bucket. Nothing else goes in. Gloves on.'],
-    ['What the Tri-Force is for','The tub, the shower walls and glass door, the outside of the toilet, and mopping the bathroom floor.'],
+    ['What the Tri-Force is for','Mopping the floors, the tub, the shower walls and glass door, and the outside of the toilet.'],
     ['Easy Mode Elixir','Clorox Clean-Up Original. Spray, let it sit, wipe. It works, it\'s just not the princess\'s favorite smell.'],
     ['Never mix','Bleach only goes with water and Tide. Never mix any other cleaners.']]],
   ['Where things live',[

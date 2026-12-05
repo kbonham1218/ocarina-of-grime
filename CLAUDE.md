@@ -55,7 +55,7 @@ A cleaning game built as a gift for the owner's husband. It's a top-down map of 
 - **Sani, the fairy guide** (her name is a play on the fairy guide from the old games plus "sanitize"). She lives in the bottom-right corner (blue glow, flapping wings). Tapping her opens a small menu: a tip from `TIPS`, or **Sani's Cleaning Guide**, a look-up of what to use where (`GUIDE`, grouped by room with expandable sections). Tips and guide entries come from the owner. Kitchen stovetop and sink use Clementine Charm too (owner). Entries set to `TBD` show "Not filled in yet." Never fill those by guessing.
 - Products from the owner: counters use Mrs. Meyer's Clementine spray (game name "Clementine Charm"), dusting uses a Swiffer duster ("Fairy Duster"), mopping uses the Tri-Force. Sani's tips include the owl's (Kaepora Scrubora's) rules from the original guide.
 - Triforce Elixir: 1 teaspoon of Tide and 1/3 cup of bleach in a gallon of **warm** water. The owner confirmed Tide and bleach are fine together.
-- **Bag** button in the HUD opens a look-only inventory of 8 tool icons. Only the Master Vac can be locked (`state.masterVac`).
+- **Bag** button in the HUD opens a look-only inventory of 8 tool icons. Names match the original guide: Kokiri Rags, Clementine Charm (spray), Happy Mask Sponge, Fairy Duster, Kokiri Canister (starter vacuum, green like the real one), Master Vac, Megaton Mop, Leaf Blower (the guide has no name for it). Only the Master Vac can be locked (`state.masterVac`).
 - After any task, a "you got an item" screen shows the hero holding a rupee overhead with sparkles. Green rupee for +5, red rupee for +25 when the whole house becomes sparkling. Tap to close, or it closes itself after 3.5 seconds.
 
 ## Decisions so far
